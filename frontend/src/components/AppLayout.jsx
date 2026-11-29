@@ -82,6 +82,14 @@ function AppLayout({
           <nav aria-label="Learning navigation">
             <button
               type="button"
+              className={`sidebar-item ${activePage === 'notes' ? 'active' : ''}`}
+              onClick={() => onNavigate('notes')}
+              aria-current={activePage === 'notes' ? 'page' : undefined}
+            >
+              Notes
+            </button>
+            <button
+              type="button"
               className={`sidebar-item ${activePage === 'practice' ? 'active' : ''}`}
               onClick={() => onNavigate('practice')}
               aria-current={activePage === 'practice' ? 'page' : undefined}

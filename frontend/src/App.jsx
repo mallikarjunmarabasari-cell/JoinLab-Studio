@@ -7,7 +7,7 @@ import AuthScreen from './components/AuthScreen.jsx'
 import { supabase } from './lib/supabase'
 
 import './App.css'
-
+import NotesPage from './pages/NotesPage.jsx'
 import { closeDatabase } from './lib/pglite.js'
 import { closePracticeDatabasesForUser } from './lib/practiceDatabaseService.js'
 
@@ -257,8 +257,10 @@ function App() {
     >
       {activePage === 'playground' ? (
         <SqlPlaygroundPage user={currentVerification.user} />
-      ) : (
+      ) : activePage === 'practice' ? (
         <PracticePage user={currentVerification.user} />
+      ) : (
+        <NotesPage />
       )}
     </AppLayout>
   )
