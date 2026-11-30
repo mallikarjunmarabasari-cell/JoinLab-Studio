@@ -341,6 +341,60 @@ const docsByTopic = {
     doc('Table and Column Aliases', 'queries-table-expressions.html'),
     doc('Joins Between Tables', 'tutorial-join.html'),
   ],
+    pseudocolumns: [
+    doc('PostgreSQL System Columns', 'ddl-system-columns.html'),
+  ],
+  rowid: [
+    doc('PostgreSQL System Columns and ctid', 'ddl-system-columns.html'),
+  ],
+  rownum: [
+    doc('PostgreSQL System Columns', 'ddl-system-columns.html'),
+    doc('LIMIT and OFFSET', 'queries-limit.html'),
+  ],
+  'row-number-function': [
+    doc('Window Functions', 'functions-window.html'),
+  ],
+  normalization: [
+    doc('Constraints and Keys', 'ddl-constraints.html'),
+    doc('CREATE TABLE', 'sql-createtable.html'),
+  ],
+  'functional-dependency': [
+    doc('Constraints and Keys', 'ddl-constraints.html'),
+  ],
+  'first-normal-form': [
+    doc('CREATE TABLE', 'sql-createtable.html'),
+  ],
+  'second-normal-form': [
+    doc('Constraints and Keys', 'ddl-constraints.html'),
+  ],
+  'partial-dependency': [
+    doc('Constraints and Keys', 'ddl-constraints.html'),
+  ],
+  'third-normal-form': [
+    doc('Constraints and Keys', 'ddl-constraints.html'),
+  ],
+  'transitive-dependency': [
+    doc('Constraints and Keys', 'ddl-constraints.html'),
+  ],
+  bcnf: [
+    doc('Constraints and Keys', 'ddl-constraints.html'),
+  ],
+  'fourth-and-fifth-normal-forms': [
+    doc('Constraints and Keys', 'ddl-constraints.html'),
+  ],
+  'common-table-expressions': [
+    doc('WITH Queries (CTEs)', 'queries-with.html'),
+  ],
+  'recursive-ctes': [
+    doc('Recursive Queries', 'queries-with.html'),
+  ],
+  'window-functions': [
+    doc('Window Functions', 'functions-window.html'),
+  ],
+  'explain-query-plan': [
+    doc('Using EXPLAIN', 'using-explain.html'),
+    doc('EXPLAIN Command', 'sql-explain.html'),
+  ],
 };
 
 const docsByChapter = {
