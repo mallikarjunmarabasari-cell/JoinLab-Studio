@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 
+import { getTopicLesson } from '../content/notes/index.js'
+
 import {
   noteChapters,
   getAllNoteTopics,
@@ -22,6 +24,64 @@ function getDialectLabel(dialect) {
   return labels[dialect] || 'SQL'
 }
 
+function LessonBlock({ block }) {
+  switch (block.type) {
+    case 'paragraph':
+      return <p className="notes-content-paragraph">{block.text}</p>
+
+    case 'code':
+      return (
+        <div className="notes-content-code">
+          <div className="notes-content-code-label">
+            {block.language?.toUpperCase() || 'SQL'}
+          </div>
+          <pre>
+            <code>{block.code}</code>
+          </pre>
+        </div>
+      )
+
+    case 'list': {
+      const ListTag = block.ordered ? 'ol' : 'ul'
+
+      return (
+        <ListTag className="notes-content-list">
+          {block.items.map((item, index) => (
+            <li key={index}>{item}</li>
+          ))}
+        </ListTag>
+      )
+    }
+
+    case 'table':
+      return (
+        <div className="notes-content-table-wrapper">
+          <table className="notes-content-table">
+            <thead>
+              <tr>
+                {block.columns.map((column) => (
+                  <th key={column}>{column}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((row, rowIndex) => (
+                <tr key={rowIndex}>
+                  {row.map((cell, cellIndex) => (
+                    <td key={cellIndex}>{cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )
+
+    default:
+      return null
+  }
+}
+
 function NotesPage() {
   const allTopics = useMemo(() => getAllNoteTopics(), [])
 
@@ -40,6 +100,10 @@ function NotesPage() {
     matchingTopics.find(
       (topic) => topic.slug === selectedTopicSlug
     ) || matchingTopics[0] || null
+
+  const selectedLesson = selectedTopic
+    ? getTopicLesson(selectedTopic.slug)
+    : null
 
   const documentation = selectedTopic
     ? getTopicDocumentation(selectedTopic.slug)
@@ -134,9 +198,8 @@ function NotesPage() {
               return (
                 <section
                   key={chapter.slug}
-                  className={`notes-chapter ${
-                    selectedInChapter ? 'has-selection' : ''
-                  }`}
+                  className={`notes-chapter ${selectedInChapter ? 'has-selection' : ''
+                    }`}
                 >
                   <button
                     type="button"
@@ -165,11 +228,10 @@ function NotesPage() {
                         <button
                           key={topic.slug}
                           type="button"
-                          className={`notes-topic-link ${
-                            selectedTopic?.slug === topic.slug
-                              ? 'active'
-                              : ''
-                          }`}
+                          className={`notes-topic-link ${selectedTopic?.slug === topic.slug
+                            ? 'active'
+                            : ''
+                            }`}
                           onClick={() => selectTopic(topic)}
                           aria-current={
                             selectedTopic?.slug === topic.slug
@@ -222,10 +284,31 @@ function NotesPage() {
               </header>
 
               <div className="notes-topic-body">
-                <p>
-                  Lesson content for this topic will be added
-                  in the chapter-by-chapter content pass.
-                </p>
+                {selectedLesson ? (
+                  <div className="notes-content-sections">
+                    {selectedLesson.sections.map((section) => (
+                      <section
+                        key={section.heading}
+                        className="notes-content-section"
+                      >
+                        <h2>{section.heading}</h2>
+
+                        <div className="notes-content-blocks">
+                          {section.blocks.map((block, index) => (
+                            <LessonBlock
+                              key={`${section.heading}-${index}`}
+                              block={block}
+                            />
+                          ))}
+                        </div>
+                      </section>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="notes-content-pending">
+                    Detailed notes for this topic are being prepared.
+                  </p>
+                )}
               </div>
 
               {documentation.length > 0 && (

@@ -1,37 +1,33 @@
-import {
-  noteChapters,
-  getAllNoteTopics,
-} from './curriculum.js'
+import { noteChapters, getAllNoteTopics } from "./curriculum.js";
 
-import {
-  getPostgreSQLDocsForTopic,
-} from './postgresqlDocs.js'
+import { getPostgreSQLDocsForTopic } from "./postgresqlDocs.js";
 
-export {
-  noteChapters,
-  getAllNoteTopics,
-}
+export { noteChapters, getAllNoteTopics };
 
-const allTopics = getAllNoteTopics()
+import { chapter01Lessons } from "./lessons/chapter-01.js";
+
+const allTopics = getAllNoteTopics();
+
+const lessonsBySlug = new Map(
+  chapter01Lessons.map((lesson) => [lesson.slug, lesson]),
+);
 
 export function getTopicBySlug(slug) {
-  return allTopics.find((topic) => topic.slug === slug) ?? null
+  return allTopics.find((topic) => topic.slug === slug) ?? null;
 }
 
 export function getTopicsByChapter(chapterSlug) {
-  return allTopics.filter(
-    (topic) => topic.chapterSlug === chapterSlug
-  )
+  return allTopics.filter((topic) => topic.chapterSlug === chapterSlug);
 }
 
 export function searchNoteTopics(query) {
-  const normalizedQuery = query.trim().toLowerCase()
+  const normalizedQuery = query.trim().toLowerCase();
 
   if (!normalizedQuery) {
-    return allTopics
+    return allTopics;
   }
 
-  const terms = normalizedQuery.split(/\s+/)
+  const terms = normalizedQuery.split(/\s+/);
 
   return allTopics.filter((topic) => {
     const searchableText = [
@@ -43,15 +39,35 @@ export function searchNoteTopics(query) {
       topic.dialect,
       ...topic.keywords,
     ]
-      .join(' ')
-      .toLowerCase()
+      .join(" ")
+      .toLowerCase();
 
-    return terms.every((term) => searchableText.includes(term))
-  })
+    return terms.every((term) => searchableText.includes(term));
+  });
 }
 
 export function getTopicDocumentation(topicSlug) {
-  const topic = getTopicBySlug(topicSlug)
+  const topic = getTopicBySlug(topicSlug);
 
-  return getPostgreSQLDocsForTopic(topic)
+  return getPostgreSQLDocsForTopic(topic);
+}
+
+export function getTopicLesson(slug) {
+  return lessonsBySlug.get(slug) ?? null;
+}
+
+export function getChapterLessonCoverage(chapterSlug) {
+  const chapterTopics = allTopics.filter(
+    (topic) => topic.chapterSlug === chapterSlug,
+  );
+
+  const completedLessons = chapterTopics.filter((topic) =>
+    lessonsBySlug.has(topic.slug),
+  );
+
+  return {
+    total: chapterTopics.length,
+    completed: completedLessons.length,
+    remaining: chapterTopics.length - completedLessons.length,
+  };
 }

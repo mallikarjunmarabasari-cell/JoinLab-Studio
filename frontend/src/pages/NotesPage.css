@@ -90,7 +90,7 @@
   color: var(--color-subtle);
 }
 
-.notes-search > span {
+.notes-search>span {
   color: var(--color-subtle);
   font-size: 10px;
 }
@@ -124,7 +124,7 @@
   color: var(--color-text);
 }
 
-.notes-chapter.has-selection > .notes-chapter-toggle {
+.notes-chapter.has-selection>.notes-chapter-toggle {
   color: var(--color-accent);
 }
 
@@ -251,7 +251,7 @@
   font-size: 13px;
 }
 
-.notes-documentation > p {
+.notes-documentation>p {
   margin: 0;
   color: var(--color-subtle);
   font-size: 11px;
@@ -346,4 +346,122 @@
   .notes-topic-meta {
     gap: 5px;
   }
+}
+
+/* Structured SQL lesson content */
+
+.notes-content-sections {
+  display: grid;
+  gap: 30px;
+}
+
+.notes-content-section {
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+}
+
+.notes-content-section h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.notes-content-blocks {
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+}
+
+.notes-content-paragraph {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.85;
+}
+
+.notes-content-list {
+  display: grid;
+  gap: 9px;
+  padding-left: 22px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.notes-content-code {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #0b1220;
+}
+
+.notes-content-code-label {
+  padding: 9px 13px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-panel);
+  color: var(--color-subtle);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+}
+
+.notes-content-code pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 15px;
+  margin: 0;
+}
+
+.notes-content-code code {
+  color: #bae6fd;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.8;
+  white-space: pre;
+}
+
+.notes-content-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+}
+
+.notes-content-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 12px;
+}
+
+.notes-content-table th,
+.notes-content-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+  line-height: 1.65;
+}
+
+.notes-content-table tr:last-child td {
+  border-bottom: none;
+}
+
+.notes-content-table th {
+  background: var(--color-panel);
+  color: var(--color-text);
+  font-weight: 650;
+}
+
+.notes-content-table td {
+  color: var(--color-muted);
+}
+
+.notes-content-pending {
+  color: var(--color-subtle);
+  font-size: 12px;
+  line-height: 1.7;
 }
