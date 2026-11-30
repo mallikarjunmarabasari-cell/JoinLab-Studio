@@ -1,47 +1,265 @@
+import { useMemo, useState } from 'react'
+
+import {
+  noteChapters,
+  getAllNoteTopics,
+  searchNoteTopics,
+  getTopicDocumentation,
+} from '../content/notes/index.js'
+
+import { POSTGRESQL_DOCS_VERSION } from '../content/notes/postgresqlDocs.js'
+
 import './NotesPage.css'
 
+function getDialectLabel(dialect) {
+  const labels = {
+    'standard-sql': 'Standard SQL',
+    postgresql: `PostgreSQL ${POSTGRESQL_DOCS_VERSION}`,
+    oracle: 'Oracle SQL',
+    comparison: 'Oracle / PostgreSQL',
+  }
+
+  return labels[dialect] || 'SQL'
+}
+
 function NotesPage() {
+  const allTopics = useMemo(() => getAllNoteTopics(), [])
+
+  const [searchQuery, setSearchQuery] = useState('')
+  const [selectedTopicSlug, setSelectedTopicSlug] = useState(
+    allTopics[0]?.slug ?? null
+  )
+
+  const [expandedChapters, setExpandedChapters] = useState(
+    () => new Set([noteChapters[0]?.slug])
+  )
+
+  const matchingTopics = searchNoteTopics(searchQuery)
+
+  const selectedTopic =
+    matchingTopics.find(
+      (topic) => topic.slug === selectedTopicSlug
+    ) || matchingTopics[0] || null
+
+  const documentation = selectedTopic
+    ? getTopicDocumentation(selectedTopic.slug)
+    : []
+
+  const visibleChapters = noteChapters
+    .map((chapter) => ({
+      ...chapter,
+      matchingTopics: matchingTopics.filter(
+        (topic) => topic.chapterSlug === chapter.slug
+      ),
+    }))
+    .filter((chapter) =>
+      searchQuery.trim()
+        ? chapter.matchingTopics.length > 0
+        : true
+    )
+
+  function toggleChapter(chapterSlug) {
+    setExpandedChapters((previous) => {
+      const next = new Set(previous)
+
+      if (next.has(chapterSlug)) {
+        next.delete(chapterSlug)
+      } else {
+        next.add(chapterSlug)
+      }
+
+      return next
+    })
+  }
+
+  function selectTopic(topic) {
+    setSelectedTopicSlug(topic.slug)
+
+    setExpandedChapters((previous) => {
+      const next = new Set(previous)
+      next.add(topic.chapterSlug)
+      return next
+    })
+  }
+
   return (
     <section className="notes-page">
-      <header className="page-heading">
-        <span className="eyebrow">LEARNING LIBRARY</span>
-        <h2>Notes</h2>
-        <p>
-          Learn SQL concepts, understand PostgreSQL behaviour and refer
-          to practical query examples.
-        </p>
+      <header className="notes-page-header">
+        <div>
+          <span className="eyebrow">LEARNING LIBRARY</span>
+          <h2>SQL Notes</h2>
+          <p>
+            Browse SQL topics chapter by chapter.
+            Each topic has its own learning page.
+          </p>
+        </div>
+
+        <span className="notes-version-label">
+          PostgreSQL {POSTGRESQL_DOCS_VERSION} reference
+        </span>
       </header>
 
-      <section className="notes-library-card">
-        <span className="notes-card-label">SQL REFERENCE LIBRARY</span>
+      <div className="notes-curriculum-layout">
+        <aside
+          className="notes-chapter-panel"
+          aria-label="SQL Notes chapters"
+        >
+          <div className="notes-search">
+            <label htmlFor="notes-topic-search">
+              Search topics
+            </label>
 
-        <h3>Your SQL learning workspace</h3>
+            <input
+              id="notes-topic-search"
+              type="search"
+              placeholder="Search SQL topics..."
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+            />
 
-        <p>
-          This library will organize SQL fundamentals, query concepts,
-          relational database topics and PostgreSQL-specific features
-          into structured lessons.
-        </p>
-
-        <div className="notes-library-divider" />
-
-        <div className="notes-library-details">
-          <div>
-            <span>Content source</span>
-            <strong>Local learning materials</strong>
+            <span>
+              {matchingTopics.length} of {allTopics.length} topics
+            </span>
           </div>
 
-          <div>
-            <span>Primary SQL dialect</span>
-            <strong>PostgreSQL</strong>
-          </div>
+          <div className="notes-chapter-list">
+            {visibleChapters.map((chapter) => {
+              const isExpanded = searchQuery.trim()
+                ? true
+                : expandedChapters.has(chapter.slug)
 
-          <div>
-            <span>Next step</span>
-            <strong>Topic catalog and lessons</strong>
+              const selectedInChapter =
+                selectedTopic?.chapterSlug === chapter.slug
+
+              return (
+                <section
+                  key={chapter.slug}
+                  className={`notes-chapter ${
+                    selectedInChapter ? 'has-selection' : ''
+                  }`}
+                >
+                  <button
+                    type="button"
+                    className="notes-chapter-toggle"
+                    onClick={() => toggleChapter(chapter.slug)}
+                    aria-expanded={isExpanded}
+                    aria-controls={`notes-topics-${chapter.slug}`}
+                  >
+                    <span className="notes-chapter-title">
+                      {String(chapter.number).padStart(2, '0')}
+                      {' · '}
+                      {chapter.title}
+                    </span>
+
+                    <span className="notes-chapter-count">
+                      {chapter.topics.length}
+                    </span>
+                  </button>
+
+                  {isExpanded && (
+                    <div
+                      id={`notes-topics-${chapter.slug}`}
+                      className="notes-chapter-topics"
+                    >
+                      {chapter.matchingTopics.map((topic) => (
+                        <button
+                          key={topic.slug}
+                          type="button"
+                          className={`notes-topic-link ${
+                            selectedTopic?.slug === topic.slug
+                              ? 'active'
+                              : ''
+                          }`}
+                          onClick={() => selectTopic(topic)}
+                          aria-current={
+                            selectedTopic?.slug === topic.slug
+                              ? 'page'
+                              : undefined
+                          }
+                        >
+                          <span>{topic.title}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )
+            })}
+
+            {matchingTopics.length === 0 && (
+              <p className="notes-no-results">
+                No matching topics. Try another search.
+              </p>
+            )}
           </div>
-        </div>
-      </section>
+        </aside>
+
+        <main className="notes-topic-panel">
+          {selectedTopic ? (
+            <article className="notes-topic-page">
+              <header className="notes-topic-header">
+                <p className="notes-topic-breadcrumb">
+                  {selectedTopic.chapterLabel}
+                </p>
+
+                <h1>{selectedTopic.title}</h1>
+
+                <p className="notes-topic-summary">
+                  {selectedTopic.summary}
+                </p>
+
+                <div className="notes-topic-meta">
+                  <span>{getDialectLabel(selectedTopic.dialect)}</span>
+                  <span>
+                    Topic {selectedTopic.topicOrder} of {
+                      noteChapters.find(
+                        (chapter) =>
+                          chapter.slug === selectedTopic.chapterSlug
+                      )?.topics.length
+                    }
+                  </span>
+                </div>
+              </header>
+
+              <div className="notes-topic-body">
+                <p>
+                  Lesson content for this topic will be added
+                  in the chapter-by-chapter content pass.
+                </p>
+              </div>
+
+              {documentation.length > 0 && (
+                <section className="notes-documentation">
+                  <h3>Official PostgreSQL documentation</h3>
+
+                  <p>
+                    Related reference material for PostgreSQL 18.
+                  </p>
+
+                  <div className="notes-documentation-links">
+                    {documentation.map((item) => (
+                      <a
+                        key={item.url}
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {item.title}
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </article>
+          ) : (
+            <div className="notes-empty-page">
+              <h2>No topic selected</h2>
+              <p>Select a topic from the chapter navigator.</p>
+            </div>
+          )}
+        </main>
+      </div>
     </section>
   )
 }
