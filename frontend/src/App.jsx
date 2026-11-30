@@ -125,7 +125,7 @@ function App() {
 
         const message =
           error instanceof TypeError
-            ? `Cannot connect to the JoinLab API at ${API_BASE_URL}. Make sure the FastAPI server is running.`
+            ? `Cannot connect to the SQLDesk API at ${API_BASE_URL}. Make sure the FastAPI server is running.`
             : error instanceof Error
               ? error.message
               : 'Unable to verify your account.'
@@ -196,7 +196,7 @@ function App() {
       <main className="app-state-page">
         <section className="app-state-card">
           <div className="app-state-spinner" />
-          <h1>JoinLab Studio</h1>
+          <h1>SQLDesk</h1>
           <p>Restoring your session...</p>
         </section>
       </main>
@@ -258,7 +258,7 @@ function App() {
         <section className="app-state-card">
           <div className="app-state-spinner" />
           <h1>Verifying your account</h1>
-          <p>Connecting your authenticated session to JoinLab API...</p>
+          <p>Connecting your authenticated session to SQLDesk API...</p>
         </section>
       </main>
     )

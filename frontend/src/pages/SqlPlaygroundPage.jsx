@@ -100,7 +100,7 @@ function formatColumnType(column) {
 function SqlPlaygroundPage({ user }) {
   // SQL editor state
   const [sql, setSql] = useState(
-    "SELECT 1 AS result, 'JoinLab PostgreSQL' AS message;"
+    "SELECT 1 AS result, 'SQLDesk PostgreSQL' AS message;"
   )
 
   // Query execution states

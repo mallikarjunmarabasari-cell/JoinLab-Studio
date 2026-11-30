@@ -13,11 +13,11 @@ function AppLayout({
     <div className="app-shell">
       <header className="topbar">
         <div className="brand">
-          <div className="brand-mark">JL</div>
+          <div className="brand-mark">SD</div>
 
           <div>
-            <h1>JoinLab Studio</h1>
-            <p>SQL learning environment</p>
+            <h1>SQLDesk</h1>
+            <p>PostgreSQL workspace</p>
           </div>
         </div>
 
