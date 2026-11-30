@@ -7,6 +7,71 @@ const doc = (title, path) => ({
   url: `${DOCS_BASE}${path}`,
 })
 
+const docsByTopic = {
+  'data-types-overview': [
+    doc('PostgreSQL Data Types', 'datatype.html'),
+  ],
+
+  'character-data-types': [
+    doc('Character Types', 'datatype-character.html'),
+  ],
+
+  'numeric-data-types': [
+    doc('Numeric Types', 'datatype-numeric.html'),
+  ],
+
+  'date-data-types': [
+    doc('Date/Time Types', 'datatype-datetime.html'),
+  ],
+
+  'null-values': [
+    doc('Data Types', 'datatype.html'),
+    doc('Constraints', 'ddl-constraints.html'),
+  ],
+
+  'constraints-overview': [
+    doc('Constraints', 'ddl-constraints.html'),
+    doc('CREATE TABLE', 'sql-createtable.html'),
+  ],
+
+  'not-null-constraint': [
+    doc('Constraints', 'ddl-constraints.html'),
+  ],
+
+  'unique-constraint': [
+    doc('Unique Constraints', 'ddl-constraints.html'),
+  ],
+
+  'check-constraint': [
+    doc('Check Constraints', 'ddl-constraints.html'),
+  ],
+
+  'primary-key': [
+    doc('Primary Keys', 'ddl-constraints.html'),
+  ],
+
+  'candidate-and-alternate-keys': [
+    doc('Constraints', 'ddl-constraints.html'),
+  ],
+
+  'foreign-key': [
+    doc('Foreign Keys', 'ddl-constraints.html'),
+  ],
+
+  'referential-integrity': [
+    doc('Foreign Keys and Referential Integrity', 'ddl-constraints.html'),
+  ],
+
+  'composite-keys': [
+    doc('Constraints', 'ddl-constraints.html'),
+    doc('CREATE TABLE', 'sql-createtable.html'),
+  ],
+
+  'primary-key-vs-unique': [
+    doc('Primary Keys and Unique Constraints', 'ddl-constraints.html'),
+  ],
+}
+
 const docsByChapter = {
   'introduction-to-sql': [
     doc('PostgreSQL Tutorial', 'tutorial.html'),
@@ -45,7 +110,7 @@ const docsByChapter = {
 
   'sql-joins': [
     doc('Queries and Table Expressions', 'queries.html'),
-    doc('SQL SELECT Command', 'sql-select.html'),
+    doc('SELECT Command', 'sql-select.html'),
   ],
 
   'advanced-sql-and-database-concepts': [
@@ -71,5 +136,9 @@ export function getPostgreSQLDocsForTopic(topic) {
     return []
   }
 
-  return docsByChapter[topic.chapterSlug] ?? []
+  return (
+    docsByTopic[topic.slug] ??
+    docsByChapter[topic.chapterSlug] ??
+    []
+  )
 }

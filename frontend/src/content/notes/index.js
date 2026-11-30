@@ -5,11 +5,14 @@ import { getPostgreSQLDocsForTopic } from "./postgresqlDocs.js";
 export { noteChapters, getAllNoteTopics };
 
 import { chapter01Lessons } from "./lessons/chapter-01.js";
+import { chapter02Lessons } from "./lessons/chapter-02.js";
 
 const allTopics = getAllNoteTopics();
 
+const allLessons = [...chapter01Lessons, ...chapter02Lessons];
+
 const lessonsBySlug = new Map(
-  chapter01Lessons.map((lesson) => [lesson.slug, lesson]),
+  allLessons.map((lesson) => [lesson.slug, lesson]),
 );
 
 export function getTopicBySlug(slug) {
