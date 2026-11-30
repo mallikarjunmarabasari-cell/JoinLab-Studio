@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 
 import AppLayout from './components/AppLayout.jsx'
 import SqlPlaygroundPage from './pages/SqlPlaygroundPage.jsx'
@@ -18,6 +18,8 @@ const API_BASE_URL = (
 function App() {
   const [session, setSession] = useState(null)
   const [activePage, setActivePage] = useState('playground')
+  const [selectedNoteTopicSlug, setSelectedNoteTopicSlug] = useState(null)
+  const [practiceRequest, setPracticeRequest] = useState(null)
   const [isAuthReady, setIsAuthReady] = useState(false)
 
   const [verification, setVerification] = useState(null)
@@ -28,6 +30,23 @@ function App() {
 
   const accessToken = session?.access_token
   const sessionUserId = session?.user?.id
+
+  function handleOpenPractice(request) {
+    const requestId = `${Date.now()}-${request.datasetSlug}-${request.practiceSlug}`
+
+    setPracticeRequest({
+      ...request,
+      requestId,
+    })
+
+    setActivePage('practice')
+  }
+
+  const handlePracticeRequestHandled = useCallback((requestId) => {
+    setPracticeRequest((current) =>
+      current?.requestId === requestId ? null : current
+    )
+  }, [])
 
   // Listen for session restoration, sign-in, sign-out and token refresh.
   useEffect(() => {
@@ -258,9 +277,17 @@ function App() {
       {activePage === 'playground' ? (
         <SqlPlaygroundPage user={currentVerification.user} />
       ) : activePage === 'practice' ? (
-        <PracticePage user={currentVerification.user} />
+        <PracticePage
+          user={currentVerification.user}
+          practiceRequest={practiceRequest}
+          onPracticeRequestHandled={handlePracticeRequestHandled}
+        />
       ) : (
-        <NotesPage />
+        <NotesPage
+          initialSelectedTopicSlug={selectedNoteTopicSlug}
+          onSelectedTopicChange={setSelectedNoteTopicSlug}
+          onOpenPractice={handleOpenPractice}
+        />
       )}
     </AppLayout>
   )

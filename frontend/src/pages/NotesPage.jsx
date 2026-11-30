@@ -2,6 +2,13 @@ import { useMemo, useState } from 'react'
 
 import { getTopicLesson } from '../content/notes/index.js'
 
+import { notePracticeLinks } from '../content/notes/practiceLinks.js'
+
+import {
+  getLocalDataset,
+  getLocalPracticeItems,
+} from '../content/datasets/index.js'
+
 import {
   noteChapters,
   getAllNoteTopics,
@@ -82,16 +89,25 @@ function LessonBlock({ block }) {
   }
 }
 
-function NotesPage() {
+function NotesPage({
+  initialSelectedTopicSlug,
+  onSelectedTopicChange,
+  onOpenPractice,
+}) {
   const allTopics = useMemo(() => getAllNoteTopics(), [])
+
+  const initialTopic =
+    allTopics.find(
+      (topic) => topic.slug === initialSelectedTopicSlug
+    ) ?? allTopics[0] ?? null
 
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedTopicSlug, setSelectedTopicSlug] = useState(
-    allTopics[0]?.slug ?? null
+    () => initialTopic?.slug ?? null
   )
 
   const [expandedChapters, setExpandedChapters] = useState(
-    () => new Set([noteChapters[0]?.slug])
+    () => new Set([initialTopic?.chapterSlug ?? noteChapters[0]?.slug])
   )
 
   const matchingTopics = searchNoteTopics(searchQuery)
@@ -107,6 +123,28 @@ function NotesPage() {
 
   const documentation = selectedTopic
     ? getTopicDocumentation(selectedTopic.slug)
+    : []
+
+  const relatedPracticeItems = selectedTopic
+    ? (notePracticeLinks[selectedTopic.slug] ?? [])
+      .map((link) => {
+        const dataset = getLocalDataset(link.datasetSlug)
+
+        const practice = getLocalPracticeItems(link.datasetSlug).find(
+          (item) =>
+            item.slug === link.practiceSlug ||
+            item.id === link.practiceSlug
+        )
+
+        if (!dataset || !practice) return null
+
+        return {
+          ...link,
+          datasetName: dataset.name,
+          practiceTitle: practice.title,
+        }
+      })
+      .filter(Boolean)
     : []
 
   const visibleChapters = noteChapters
@@ -138,12 +176,31 @@ function NotesPage() {
 
   function selectTopic(topic) {
     setSelectedTopicSlug(topic.slug)
+    onSelectedTopicChange?.(topic.slug)
 
     setExpandedChapters((previous) => {
       const next = new Set(previous)
       next.add(topic.chapterSlug)
       return next
     })
+  }
+
+  function handleSearchQueryChange(nextQuery) {
+    setSearchQuery(nextQuery)
+
+    const nextMatchingTopics = searchNoteTopics(nextQuery)
+
+    const currentSelectionStillMatches = nextMatchingTopics.some(
+      (topic) => topic.slug === selectedTopicSlug
+    )
+
+    if (currentSelectionStillMatches) return
+
+    const firstMatchingTopic = nextMatchingTopics[0]
+
+    if (firstMatchingTopic) {
+      selectTopic(firstMatchingTopic)
+    }
   }
 
   return (
@@ -178,7 +235,7 @@ function NotesPage() {
               type="search"
               placeholder="Search SQL topics..."
               value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
+              onChange={(event) => handleSearchQueryChange(event.target.value)}
             />
 
             <span>
@@ -330,6 +387,44 @@ function NotesPage() {
                         {item.title}
                         <span aria-hidden="true">↗</span>
                       </a>
+                    ))}
+                  </div>
+                </section>
+              )}
+              {relatedPracticeItems.length > 0 && (
+                <section className="notes-practice-links">
+                  <div className="notes-practice-links-header">
+                    <h3>Practice this topic</h3>
+                    <p>
+                      Apply what you learned using related SQL exercises.
+                    </p>
+                  </div>
+
+                  <div className="notes-practice-links-list">
+                    {relatedPracticeItems.map((item) => (
+                      <button
+                        key={`${item.datasetSlug}-${item.practiceSlug}`}
+                        type="button"
+                        className="notes-practice-link"
+                        onClick={() => {
+                          onSelectedTopicChange?.(selectedTopic.slug)
+
+                          onOpenPractice?.({
+                            datasetSlug: item.datasetSlug,
+                            practiceSlug: item.practiceSlug,
+                            topicSlug: selectedTopic.slug,
+                          })
+                        }}
+                      >
+                        <span className="notes-practice-link-copy">
+                          <strong>{item.practiceTitle}</strong>
+                          <small>{item.datasetName}</small>
+                        </span>
+
+                        <span className="notes-practice-link-action">
+                          Open Practice →
+                        </span>
+                      </button>
                     ))}
                   </div>
                 </section>

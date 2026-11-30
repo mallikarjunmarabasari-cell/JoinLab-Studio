@@ -28,7 +28,25 @@ function formatCellValue(value) {
     return String(value)
 }
 
-function PracticePage({ user }) {
+function getPracticeSlug(practice) {
+    return practice?.slug ?? practice?.id ?? null
+}
+
+function createProgressMap(progressList) {
+    return Object.fromEntries(
+        progressList.map((item) => [item.practice_slug, item])
+    )
+}
+
+function getErrorMessage(error) {
+    return error instanceof Error ? error.message : String(error)
+}
+
+function PracticePage({
+    user,
+    practiceRequest,
+    onPracticeRequestHandled,
+}) {
     const [datasets, setDatasets] = useState([])
     const [selectedDataset, setSelectedDataset] = useState(null)
     const [activeDataset, setActiveDataset] = useState(null)
@@ -55,12 +73,12 @@ function PracticePage({ user }) {
     const [sql, setSql] = useState('SELECT * FROM employees;')
     const [tables, setTables] = useState([])
     const [showHints, setShowHints] = useState(false)
+    const [datasetVersionMismatch, setDatasetVersionMismatch] = useState(null)
+
 
     const activePracticeItem = practiceItems.find(
         (practice) => practice.id === activePracticeItemId
-    )
-
-    const [datasetVersionMismatch, setDatasetVersionMismatch] = useState(null)
+    ) ?? null
 
     async function loadDatasets() {
         setIsLoadingDatasets(true)
@@ -70,41 +88,43 @@ function PracticePage({ user }) {
             const result = await getPublishedDatasets()
             setDatasets(result)
         } catch (error) {
-            setDatasetsError(
-                error instanceof Error ? error.message : String(error)
-            )
+            setDatasetsError(getErrorMessage(error))
         } finally {
             setIsLoadingDatasets(false)
         }
     }
 
+    // Load the dataset catalog when the authenticated user changes.
     useEffect(() => {
         let isActive = true
 
-        getPublishedDatasets()
-            .then((result) => {
+        async function fetchDatasets() {
+            try {
+                const result = await getPublishedDatasets()
+
                 if (isActive) {
                     setDatasets(result)
+                    setDatasetsError('')
                 }
-            })
-            .catch((error) => {
+            } catch (error) {
                 if (isActive) {
-                    setDatasetsError(
-                        error instanceof Error ? error.message : String(error)
-                    )
+                    setDatasetsError(getErrorMessage(error))
                 }
-            })
-            .finally(() => {
+            } finally {
                 if (isActive) {
                     setIsLoadingDatasets(false)
                 }
-            })
+            }
+        }
+
+        void fetchDatasets()
 
         return () => {
             isActive = false
         }
     }, [user.id])
 
+    // Open a dataset from the normal Practice dataset catalog.
     async function handleSelectDataset(dataset) {
         setSelectedDataset(dataset)
         setActiveDataset(null)
@@ -118,33 +138,126 @@ function PracticePage({ user }) {
         setQueryError('')
         setPracticeFeedback('')
         setValidationPassed(null)
+        setShowHints(false)
         setIsLoadingPracticeItems(true)
         setDatasetVersionMismatch(null)
 
         try {
             const practiceItemList = await getPublishedPracticeItems(dataset.slug)
-
             const progressList = await getUserPracticeProgress(
                 dataset.slug,
                 dataset.version,
-                practiceItemList.map((practice) => practice.slug)
-            )
-
-            const progressMap = Object.fromEntries(
-                progressList.map((item) => [item.practice_slug, item])
+                practiceItemList.map((practice) => getPracticeSlug(practice))
             )
 
             setPracticeItems(practiceItemList)
-            setProgress(progressMap)
+            setProgress(createProgressMap(progressList))
             setActivePracticeItemId(practiceItemList[0]?.id ?? null)
         } catch (error) {
-            setWorkspaceError(
-                error instanceof Error ? error.message : String(error)
-            )
+            setWorkspaceError(getErrorMessage(error))
         } finally {
             setIsLoadingPracticeItems(false)
         }
     }
+
+    // Resolve Notes -> Practice navigation requests after the catalog is loaded.
+    // Defer state updates until after the effect yields so React StrictMode can
+    // safely clean up and replay the effect during development.
+    useEffect(() => {
+        const requestId = practiceRequest?.requestId
+
+        if (!requestId || isLoadingDatasets || datasetsError) {
+            return undefined
+        }
+
+        const dataset = datasets.find(
+            (item) => item.slug === practiceRequest.datasetSlug
+        )
+
+        // Keep the request pending and show the unavailable-dataset message.
+        // A later catalog refresh can make the request resolvable.
+        if (!dataset) {
+            return undefined
+        }
+
+        let isActive = true
+
+        async function loadRequestedPractice() {
+            try {
+                // The first state update must happen after this async yield.
+                await Promise.resolve()
+                if (!isActive) return
+
+                setSelectedDataset(dataset)
+                setActiveDataset(null)
+                setPracticeItems([])
+                setActivePracticeItemId(null)
+                setProgress({})
+                setTables([])
+                setWorkspaceError('')
+                setWorkspaceMessage('')
+                setQueryResult(null)
+                setQueryError('')
+                setPracticeFeedback('')
+                setValidationPassed(null)
+                setShowHints(false)
+                setDatasetVersionMismatch(null)
+                setIsLoadingPracticeItems(true)
+
+                const practiceItemList = await getPublishedPracticeItems(
+                    dataset.slug
+                )
+
+                const progressList = await getUserPracticeProgress(
+                    dataset.slug,
+                    dataset.version,
+                    practiceItemList.map((practice) => getPracticeSlug(practice))
+                )
+
+                if (!isActive) return
+
+                const requestedPractice = practiceItemList.find(
+                    (practice) =>
+                        practice.slug === practiceRequest.practiceSlug ||
+                        practice.id === practiceRequest.practiceSlug
+                )
+
+                setPracticeItems(practiceItemList)
+                setProgress(createProgressMap(progressList))
+
+                if (requestedPractice) {
+                    setActivePracticeItemId(requestedPractice.id)
+                    setWorkspaceError('')
+                } else {
+                    setActivePracticeItemId(null)
+                    setWorkspaceError(
+                        `The requested Practice exercise "${practiceRequest.practiceSlug}" was not found in this dataset.`
+                    )
+                }
+            } catch (error) {
+                if (isActive) {
+                    setWorkspaceError(getErrorMessage(error))
+                }
+            } finally {
+                if (isActive) {
+                    setIsLoadingPracticeItems(false)
+                    onPracticeRequestHandled?.(requestId)
+                }
+            }
+        }
+
+        void loadRequestedPractice()
+
+        return () => {
+            isActive = false
+        }
+    }, [
+        practiceRequest,
+        datasets,
+        datasetsError,
+        isLoadingDatasets,
+        onPracticeRequestHandled,
+    ])
 
     async function handleLoadDataset() {
         if (!selectedDataset) return
@@ -156,21 +269,25 @@ function PracticePage({ user }) {
 
         try {
             const dataset = await getPublishedDataset(selectedDataset.slug)
-
             const result = await openPracticeDatabase(user.id, dataset)
 
             setActiveDataset(dataset)
             setTables(result.tables)
-
             setWorkspaceMessage(
                 result.resumed
                     ? 'Resumed your existing practice database. Your previous SQL changes are preserved.'
                     : 'Dataset initialized successfully in your local practice database.'
             )
 
-            if (practiceItems.length > 0) {
-                setActivePracticeItemId(practiceItems[0].id)
-                setSql(practiceItems[0].starter_sql)
+            // Retain the exercise selected from Notes or the Practice navigator.
+            const selectedPracticeItem =
+                practiceItems.find(
+                    (practice) => practice.id === activePracticeItemId
+                ) ?? practiceItems[0]
+
+            if (selectedPracticeItem) {
+                setActivePracticeItemId(selectedPracticeItem.id)
+                setSql(selectedPracticeItem.starter_sql ?? '')
             }
         } catch (error) {
             if (error instanceof DatasetVersionMismatchError) {
@@ -179,24 +296,28 @@ function PracticePage({ user }) {
                     publishedVersion: error.publishedVersion,
                 })
             } else {
-                setWorkspaceError(
-                    error instanceof Error ? error.message : String(error)
-                )
+                setWorkspaceError(getErrorMessage(error))
             }
         } finally {
             setIsOpeningDataset(false)
         }
     }
 
-
     async function handleResetDataset() {
-        if (!selectedDataset || (!activeDataset && !datasetVersionMismatch)) return
+        if (!selectedDataset || (!activeDataset && !datasetVersionMismatch)) {
+            return
+        }
 
         const confirmed = window.confirm(
             'Reset this dataset to its latest published version? All changes, inserted records and custom tables in this dataset workspace will be lost. Your general SQL Playground and cloud practice progress will remain unchanged.'
         )
 
         if (!confirmed) return
+
+        const selectedPracticeSlug =
+            activePracticeItem?.slug ??
+            activePracticeItem?.id ??
+            activePracticeItemId
 
         setIsResettingDataset(true)
         setWorkspaceError('')
@@ -205,7 +326,6 @@ function PracticePage({ user }) {
         try {
             // Fetch the latest published content before making destructive changes.
             const latestDataset = await getPublishedDataset(selectedDataset.slug)
-
             const latestPracticeItems = await getPublishedPracticeItems(
                 latestDataset.slug
             )
@@ -214,23 +334,19 @@ function PracticePage({ user }) {
             const latestProgressList = await getUserPracticeProgress(
                 latestDataset.slug,
                 latestDataset.version,
-                latestPracticeItems.map((practice) => practice.slug)
+                latestPracticeItems.map((practice) => getPracticeSlug(practice))
             )
+            const latestProgressMap = createProgressMap(latestProgressList)
 
-            const latestProgressMap = Object.fromEntries(
-                latestProgressList.map((item) => [
-                    item.practice_slug,
-                    item,
-                ])
-            )
+            // Reset only after the latest content and progress are available.
+            const result = await resetPracticeDatabase(user.id, latestDataset)
 
-            // Only reset the local database after content and progress are available.
-            const result = await resetPracticeDatabase(
-                user.id,
-                latestDataset
-            )
-
-            const firstPracticeItem = latestPracticeItems[0] ?? null
+            const selectedPracticeItem =
+                latestPracticeItems.find(
+                    (practice) =>
+                        practice.slug === selectedPracticeSlug ||
+                        practice.id === selectedPracticeSlug
+                ) ?? latestPracticeItems[0] ?? null
 
             const updatedDatasetSummary = {
                 id: latestDataset.id,
@@ -241,7 +357,6 @@ function PracticePage({ user }) {
                 version: latestDataset.version,
             }
 
-            // Synchronize the dataset selector and active workspace.
             setDatasets((current) =>
                 current.map((dataset) =>
                     dataset.slug === latestDataset.slug
@@ -252,17 +367,13 @@ function PracticePage({ user }) {
 
             setSelectedDataset(updatedDatasetSummary)
             setActiveDataset(latestDataset)
-
-            // Synchronize exercises and version-specific cloud progress.
             setPracticeItems(latestPracticeItems)
             setProgress(latestProgressMap)
-            setActivePracticeItemId(firstPracticeItem?.id ?? null)
-
-            // Synchronize the local database explorer and SQL editor.
+            setActivePracticeItemId(selectedPracticeItem?.id ?? null)
             setTables(result.tables)
-            setSql(firstPracticeItem?.starter_sql ?? '')
+            setSql(selectedPracticeItem?.starter_sql ?? '')
 
-            // Clear stale results and validation feedback.
+            // Clear stale query results and validation feedback.
             setQueryResult(null)
             setQueryError('')
             setPracticeFeedback('')
@@ -274,14 +385,11 @@ function PracticePage({ user }) {
                 `Dataset updated to published version ${result.version}. Practice items and progress have been synchronized.`
             )
         } catch (error) {
-            setWorkspaceError(
-                error instanceof Error ? error.message : String(error)
-            )
+            setWorkspaceError(getErrorMessage(error))
         } finally {
             setIsResettingDataset(false)
         }
     }
-
 
     function handleSqlChange(nextSql) {
         setSql(nextSql)
@@ -291,6 +399,7 @@ function PracticePage({ user }) {
         setValidationPassed(null)
         setWorkspaceMessage('')
     }
+
     async function handleRunQuery() {
         if (!activeDataset || !sql.trim()) return
 
@@ -320,9 +429,7 @@ function PracticePage({ user }) {
             } catch (tableError) {
                 setWorkspaceError(
                     'Query executed, but the table explorer could not refresh: ' +
-                    (tableError instanceof Error
-                        ? tableError.message
-                        : String(tableError))
+                    getErrorMessage(tableError)
                 )
             }
 
@@ -342,16 +449,18 @@ function PracticePage({ user }) {
             setPracticeFeedback(validation.feedback)
             setValidationPassed(validation.passed)
 
+            const activePracticeSlug = getPracticeSlug(activePracticeItem)
+
             if (
                 validation.passed &&
-                progress[activePracticeItem.slug]?.status !== 'completed'
+                progress[activePracticeSlug]?.status !== 'completed'
             ) {
                 setIsSavingProgress(true)
 
                 try {
                     const completed = await markPracticeCompleted(
                         activeDataset.slug,
-                        activePracticeItem.slug,
+                        activePracticeSlug,
                         activeDataset.version
                     )
 
@@ -360,28 +469,23 @@ function PracticePage({ user }) {
                         [completed.practice_slug]: completed,
                     }))
 
-                    setWorkspaceMessage(
-                        'Completed: ' + activePracticeItem.title
-                    )
+                    setWorkspaceMessage('Completed: ' + activePracticeItem.title)
                 } catch (saveError) {
                     setWorkspaceError(
                         'Your answer is correct, but progress could not be saved: ' +
-                        (saveError instanceof Error
-                            ? saveError.message
-                            : String(saveError))
+                        getErrorMessage(saveError)
                     )
                 } finally {
                     setIsSavingProgress(false)
                 }
             }
         } catch (error) {
-            setQueryError(
-                error instanceof Error ? error.message : String(error)
-            )
+            setQueryError(getErrorMessage(error))
         } finally {
             setIsRunning(false)
         }
     }
+
     function handleSelectPractice(practice) {
         setActivePracticeItemId(practice.id)
         setSql(practice.starter_sql || '')
@@ -390,11 +494,14 @@ function PracticePage({ user }) {
         setPracticeFeedback('')
         setValidationPassed(null)
         setShowHints(false)
+        setWorkspaceMessage('')
     }
+
     function handleBackToDatasets() {
         setSelectedDataset(null)
         setActiveDataset(null)
         setPracticeItems([])
+        setActivePracticeItemId(null)
         setProgress({})
         setTables([])
         setWorkspaceError('')
@@ -403,12 +510,22 @@ function PracticePage({ user }) {
         setQueryError('')
         setPracticeFeedback('')
         setValidationPassed(null)
+        setShowHints(false)
         setDatasetVersionMismatch(null)
     }
 
-    const completedCount = practiceItems.filter(
-        (practice) => progress[practice.id]?.status === 'completed'
-    ).length
+    const completedCount = practiceItems.filter((practice) => {
+        const practiceSlug = getPracticeSlug(practice)
+        return progress[practiceSlug]?.status === 'completed'
+    }).length
+
+    const unavailableDatasetRequest =
+        Boolean(practiceRequest?.requestId) &&
+        !isLoadingDatasets &&
+        !datasetsError &&
+        !datasets.some(
+            (dataset) => dataset.slug === practiceRequest.datasetSlug
+        )
 
     return (
         <div className="practice-page">
@@ -429,6 +546,12 @@ function PracticePage({ user }) {
                     <button type="button" onClick={loadDatasets}>
                         Retry
                     </button>
+                </div>
+            )}
+
+            {unavailableDatasetRequest && (
+                <div className="practice-error" role="alert">
+                    The requested dataset "{practiceRequest.datasetSlug}" is not available.
                 </div>
             )}
 
@@ -465,7 +588,6 @@ function PracticePage({ user }) {
                                     </div>
 
                                     <h3>{dataset.name}</h3>
-
                                     <p>{dataset.description}</p>
 
                                     <div className="dataset-tables">
@@ -551,6 +673,7 @@ function PracticePage({ user }) {
                             {workspaceMessage}
                         </p>
                     )}
+
                     {datasetVersionMismatch && (
                         <section className="practice-panel">
                             <div className="practice-panel-heading">
@@ -621,32 +744,33 @@ function PracticePage({ user }) {
                                 </div>
 
                                 <div className="practice-list">
-                                    {practiceItems.map((practice, index) => (
-                                        <button
-                                            type="button"
-                                            key={practice.id}
-                                            className={`practice-list-item ${activePracticeItemId === practice.id ? 'active' : ''
-                                                }`}
-                                            onClick={() => handleSelectPractice(practice)}
-                                        >
-                                            <span className="practice-list-number">
-                                                {progress[practice.id]?.status === 'completed'
-                                                    ? '✓'
-                                                    : String(index + 1).padStart(2, '0')}
-                                            </span>
+                                    {practiceItems.map((practice, index) => {
+                                        const practiceSlug = getPracticeSlug(practice)
 
-                                            <span className="practice-list-copy">
-                                                <strong>{practice.title}</strong>
-                                                <small>{practice.topic}</small>
-                                            </span>
-
-                                            <span
-                                                className={`difficulty-tag ${practice.difficulty}`}
+                                        return (
+                                            <button
+                                                type="button"
+                                                key={practice.id}
+                                                className={`practice-list-item ${activePracticeItemId === practice.id ? 'active' : ''}`}
+                                                onClick={() => handleSelectPractice(practice)}
                                             >
-                                                {practice.difficulty}
-                                            </span>
-                                        </button>
-                                    ))}
+                                                <span className="practice-list-number">
+                                                    {progress[practiceSlug]?.status === 'completed'
+                                                        ? '✓'
+                                                        : String(index + 1).padStart(2, '0')}
+                                                </span>
+
+                                                <span className="practice-list-copy">
+                                                    <strong>{practice.title}</strong>
+                                                    <small>{practice.topic}</small>
+                                                </span>
+
+                                                <span className={`difficulty-tag ${practice.difficulty}`}>
+                                                    {practice.difficulty}
+                                                </span>
+                                            </button>
+                                        )
+                                    })}
                                 </div>
                             </aside>
 
@@ -661,9 +785,7 @@ function PracticePage({ user }) {
                                                 <h3>{activePracticeItem.title}</h3>
                                             </div>
 
-                                            <span
-                                                className={`difficulty-tag ${activePracticeItem.difficulty}`}
-                                            >
+                                            <span className={`difficulty-tag ${activePracticeItem.difficulty}`}>
                                                 {activePracticeItem.difficulty}
                                             </span>
                                         </div>
@@ -780,8 +902,8 @@ function PracticePage({ user }) {
                                             {queryResult && (
                                                 <>
                                                     <p className="query-duration">
-                                                        {queryResult.command || 'QUERY'} completed ·
-                                                        {' '}{queryResult.rows?.length ?? 0} row(s) returned
+                                                        {queryResult.command || 'QUERY'} completed ·{' '}
+                                                        {queryResult.rows?.length ?? 0} row(s) returned
                                                     </p>
 
                                                     {queryResult.fields?.length > 0 ? (
@@ -840,7 +962,7 @@ function PracticePage({ user }) {
                                                                 )
                                                             )
                                                         } catch (error) {
-                                                            setWorkspaceError(error.message)
+                                                            setWorkspaceError(getErrorMessage(error))
                                                         }
                                                     }}
                                                 >
@@ -879,7 +1001,7 @@ function PracticePage({ user }) {
                                         {activePracticeItem && (
                                             <div className="practice-completion">
                                                 <span>
-                                                    {progress[activePracticeItem.slug]?.status === 'completed'
+                                                    {progress[getPracticeSlug(activePracticeItem)]?.status === 'completed'
                                                         ? 'Practice completed. Progress saved.'
                                                         : isSavingProgress
                                                             ? 'Correct answer. Saving progress...'
