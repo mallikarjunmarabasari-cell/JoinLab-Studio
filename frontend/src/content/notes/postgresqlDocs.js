@@ -83,6 +83,47 @@ const docsByTopic = {
   ],
 
   dcl: [doc("GRANT", "sql-grant.html"), doc("REVOKE", "sql-revoke.html")],
+    'sql-query-structure': [
+    doc('SELECT Command', 'sql-select.html'),
+    doc('Queries', 'queries.html'),
+  ],
+  'select-and-from': [
+    doc('SELECT Command', 'sql-select.html'),
+    doc('Table Expressions', 'queries-table-expressions.html'),
+  ],
+  projection: [
+    doc('Select Lists', 'queries-select-lists.html'),
+  ],
+  'select-all-columns': [
+    doc('Select Lists', 'queries-select-lists.html'),
+  ],
+  'select-specific-columns': [
+    doc('Select Lists', 'queries-select-lists.html'),
+  ],
+  distinct: [
+    doc('DISTINCT', 'queries-select-lists.html'),
+  ],
+  expressions: [
+    doc('Value Expressions', 'sql-expressions.html'),
+  ],
+  'column-aliases': [
+    doc('Column Labels', 'queries-select-lists.html'),
+  ],
+  selection: [
+    doc('Table Expressions', 'queries-table-expressions.html'),
+  ],
+  'where-clause': [
+    doc('WHERE Clause', 'queries-table-expressions.html'),
+  ],
+  'comparison-conditions': [
+    doc('Comparison Functions and Operators', 'functions-comparison.html'),
+  ],
+  'order-by': [
+    doc('Sorting Rows (ORDER BY)', 'queries-order.html'),
+  ],
+  'limit-and-offset': [
+    doc('LIMIT and OFFSET', 'queries-limit.html'),
+  ],
 };
 
 const docsByChapter = {
