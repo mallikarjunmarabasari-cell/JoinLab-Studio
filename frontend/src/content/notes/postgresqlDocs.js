@@ -302,6 +302,45 @@ const docsByTopic = {
   'exists-and-not-exists': [
     doc('EXISTS and NOT EXISTS', 'functions-subquery.html'),
   ],
+    'joins-overview': [
+    doc('Joins Between Tables', 'tutorial-join.html'),
+    doc('Table Expressions', 'queries-table-expressions.html'),
+  ],
+  'cartesian-product': [
+    doc('Joined Tables and Cartesian Products', 'queries-table-expressions.html'),
+  ],
+  'cross-join': [
+    doc('CROSS JOIN', 'queries-table-expressions.html'),
+  ],
+  'inner-join': [
+    doc('INNER JOIN', 'queries-table-expressions.html'),
+    doc('Joins Between Tables', 'tutorial-join.html'),
+  ],
+  'join-condition': [
+    doc('ON and USING Join Conditions', 'queries-table-expressions.html'),
+  ],
+  'joining-two-tables': [
+    doc('Joins Between Tables', 'tutorial-join.html'),
+  ],
+  'joining-three-or-more-tables': [
+    doc('Joined Tables', 'queries-table-expressions.html'),
+  ],
+  'outer-joins': [
+    doc('Outer Joins', 'queries-table-expressions.html'),
+  ],
+  'left-join': [
+    doc('LEFT OUTER JOIN', 'queries-table-expressions.html'),
+  ],
+  'right-join': [
+    doc('RIGHT OUTER JOIN', 'queries-table-expressions.html'),
+  ],
+  'full-join': [
+    doc('FULL OUTER JOIN', 'queries-table-expressions.html'),
+  ],
+  'self-join': [
+    doc('Table and Column Aliases', 'queries-table-expressions.html'),
+    doc('Joins Between Tables', 'tutorial-join.html'),
+  ],
 };
 
 const docsByChapter = {
