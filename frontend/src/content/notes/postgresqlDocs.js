@@ -124,6 +124,64 @@ const docsByTopic = {
   'limit-and-offset': [
     doc('LIMIT and OFFSET', 'queries-limit.html'),
   ],
+    'operators-overview': [
+    doc('Functions and Operators', 'functions.html'),
+  ],
+  'arithmetic-operators': [
+    doc('Mathematical Functions and Operators', 'functions-math.html'),
+  ],
+  'comparison-operators': [
+    doc('Comparison Functions and Operators', 'functions-comparison.html'),
+  ],
+  'logical-operators': [
+    doc('Logical Operators', 'functions-logical.html'),
+  ],
+  'and-operator': [
+    doc('Logical Operators', 'functions-logical.html'),
+  ],
+  'or-operator': [
+    doc('Logical Operators', 'functions-logical.html'),
+  ],
+  'not-operator': [
+    doc('Logical Operators', 'functions-logical.html'),
+  ],
+  'in-operator': [
+    doc('Comparison Functions and Operators', 'functions-comparison.html'),
+  ],
+  'not-in-operator': [
+    doc('Comparison Functions and Operators', 'functions-comparison.html'),
+  ],
+  'between-operator': [
+    doc('Comparison Functions and Operators', 'functions-comparison.html'),
+  ],
+  'not-between-operator': [
+    doc('Comparison Functions and Operators', 'functions-comparison.html'),
+  ],
+  'like-operator': [
+    doc('Pattern Matching', 'functions-matching.html'),
+  ],
+  'pattern-matching': [
+    doc('Pattern Matching', 'functions-matching.html'),
+  ],
+  'is-null': [
+    doc('Comparison Functions and Operators', 'functions-comparison.html'),
+  ],
+  'is-not-null': [
+    doc('Comparison Functions and Operators', 'functions-comparison.html'),
+  ],
+  union: [
+    doc('Combining Queries', 'queries-union.html'),
+  ],
+  'union-all': [
+    doc('Combining Queries', 'queries-union.html'),
+  ],
+  intersect: [
+    doc('Combining Queries', 'queries-union.html'),
+  ],
+  except: [
+    doc('Combining Queries', 'queries-union.html'),
+  ],
+
 };
 
 const docsByChapter = {
