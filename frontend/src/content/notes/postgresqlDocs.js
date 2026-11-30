@@ -478,6 +478,66 @@ const docsByTopic = {
   'sqlplus-utilities': [
     doc('psql Interactive Terminal', 'app-psql.html'),
   ],
+    'postgresql-overview': [
+    doc('What Is PostgreSQL?', 'intro-whatis.html'),
+    doc('PostgreSQL Documentation', 'index.html'),
+  ],
+  'postgresql-schemas': [
+    doc('Schemas', 'ddl-schemas.html'),
+    doc('CREATE SCHEMA', 'sql-createschema.html'),
+  ],
+  'postgresql-data-types': [
+    doc('Data Types', 'datatype.html'),
+  ],
+  'postgresql-dates-and-intervals': [
+    doc('Date/Time Types', 'datatype-datetime.html'),
+    doc('Date/Time Functions and Operators', 'functions-datetime.html'),
+  ],
+  'identity-columns-and-sequences': [
+    doc('Identity Columns', 'ddl-identity-columns.html'),
+    doc('CREATE SEQUENCE', 'sql-createsequence.html'),
+    doc('Sequence Manipulation Functions', 'functions-sequence.html'),
+  ],
+  'postgresql-arrays': [
+    doc('Arrays', 'arrays.html'),
+    doc('Array Functions and Operators', 'functions-array.html'),
+  ],
+  'json-and-jsonb': [
+    doc('JSON Types', 'datatype-json.html'),
+    doc('JSON Functions and Operators', 'functions-json.html'),
+  ],
+  'coalesce-function': [
+    doc('Conditional Expressions and COALESCE', 'functions-conditional.html'),
+  ],
+  'insert-returning': [
+    doc('Returning Data from Modified Rows', 'dml-returning.html'),
+    doc('INSERT', 'sql-insert.html'),
+  ],
+  'on-conflict': [
+    doc('INSERT and ON CONFLICT', 'sql-insert.html'),
+  ],
+  'copy-command': [
+    doc('COPY', 'sql-copy.html'),
+    doc('psql and Client-Side COPY', 'app-psql.html'),
+  ],
+  'plpgsql-functions': [
+    doc('PL/pgSQL Overview', 'plpgsql-overview.html'),
+    doc('PL/pgSQL Structure', 'plpgsql-structure.html'),
+    doc('PL/pgSQL Control Structures', 'plpgsql-control-structures.html'),
+  ],
+  'postgresql-triggers': [
+    doc('CREATE TRIGGER', 'sql-createtrigger.html'),
+    doc('PL/pgSQL Trigger Functions', 'plpgsql-trigger.html'),
+  ],
+  'postgresql-roles': [
+    doc('Database Roles', 'user-manag.html'),
+    doc('Role Attributes', 'role-attributes.html'),
+    doc('Role Membership', 'role-membership.html'),
+    doc('CREATE ROLE', 'sql-createrole.html'),
+    doc('GRANT', 'sql-grant.html'),
+    doc('REVOKE', 'sql-revoke.html'),
+    doc('Privileges', 'ddl-priv.html'),
+  ],
 };
 
 const docsByChapter = {
