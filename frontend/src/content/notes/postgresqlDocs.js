@@ -181,7 +181,91 @@ const docsByTopic = {
   except: [
     doc('Combining Queries', 'queries-union.html'),
   ],
-
+    'functions-overview': [
+    doc('Functions and Operators', 'functions.html'),
+  ],
+  'single-row-functions': [
+    doc('Functions and Operators', 'functions.html'),
+  ],
+  'multi-row-functions': [
+    doc('Aggregate Functions', 'functions-aggregate.html'),
+  ],
+  'aggregate-functions': [
+    doc('Aggregate Functions', 'functions-aggregate.html'),
+    doc('Aggregate Tutorial', 'tutorial-agg.html'),
+  ],
+  'count-function': [
+    doc('Aggregate Functions', 'functions-aggregate.html'),
+  ],
+  'sum-function': [
+    doc('Aggregate Functions', 'functions-aggregate.html'),
+  ],
+  'avg-function': [
+    doc('Aggregate Functions', 'functions-aggregate.html'),
+  ],
+  'min-function': [
+    doc('Aggregate Functions', 'functions-aggregate.html'),
+  ],
+  'max-function': [
+    doc('Aggregate Functions', 'functions-aggregate.html'),
+  ],
+  'group-by': [
+    doc('GROUP BY and Table Expressions', 'queries-table-expressions.html'),
+    doc('Aggregate Tutorial', 'tutorial-agg.html'),
+  ],
+  'having-clause': [
+    doc('HAVING Clause', 'queries-table-expressions.html'),
+    doc('Aggregate Tutorial', 'tutorial-agg.html'),
+  ],
+  'where-vs-having': [
+    doc('SELECT and HAVING', 'sql-select.html'),
+    doc('Aggregate Tutorial', 'tutorial-agg.html'),
+  ],
+  'string-functions': [
+    doc('String Functions and Operators', 'functions-string.html'),
+  ],
+  'upper-lower-initcap': [
+    doc('String Functions and Operators', 'functions-string.html'),
+  ],
+  'substr-function': [
+    doc('String Functions and Operators', 'functions-string.html'),
+  ],
+  'concat-function': [
+    doc('String Functions and Operators', 'functions-string.html'),
+  ],
+  'length-function': [
+    doc('String Functions and Operators', 'functions-string.html'),
+  ],
+  'replace-function': [
+    doc('String Functions and Operators', 'functions-string.html'),
+  ],
+  'numeric-functions': [
+    doc('Mathematical Functions and Operators', 'functions-math.html'),
+  ],
+  'mod-function': [
+    doc('Mathematical Functions and Operators', 'functions-math.html'),
+  ],
+  'date-time-functions': [
+    doc('Date and Time Functions', 'functions-datetime.html'),
+  ],
+  'extract-function': [
+    doc('EXTRACT Function', 'functions-datetime.html'),
+  ],
+  'to-char-function': [
+    doc('Data Type Formatting Functions', 'functions-formatting.html'),
+  ],
+  'null-functions': [
+    doc('Conditional Expressions', 'functions-conditional.html'),
+  ],
+  'nvl-and-coalesce': [
+    doc('COALESCE and NULLIF', 'functions-conditional.html'),
+  ],
+  'sysdate-and-current-date': [
+    doc('Current Date and Time', 'functions-datetime.html'),
+  ],
+  'dual-table': [
+    doc('SELECT Command', 'sql-select.html'),
+  ],
 };
 
 const docsByChapter = {
