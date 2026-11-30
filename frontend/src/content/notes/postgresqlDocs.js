@@ -395,6 +395,89 @@ const docsByTopic = {
     doc('Using EXPLAIN', 'using-explain.html'),
     doc('EXPLAIN Command', 'sql-explain.html'),
   ],
+    'create-statement': [
+    doc('SQL Commands', 'sql-commands.html'),
+    doc('CREATE TABLE', 'sql-createtable.html'),
+  ],
+  'create-table': [
+    doc('CREATE TABLE', 'sql-createtable.html'),
+  ],
+  'create-table-as-select': [
+    doc('CREATE TABLE AS', 'sql-createtableas.html'),
+  ],
+  'alter-table': [
+    doc('ALTER TABLE', 'sql-altertable.html'),
+  ],
+  'add-column': [
+    doc('ALTER TABLE ADD COLUMN', 'sql-altertable.html'),
+  ],
+  'rename-column': [
+    doc('ALTER TABLE RENAME COLUMN', 'sql-altertable.html'),
+  ],
+  'drop-column': [
+    doc('ALTER TABLE DROP COLUMN', 'sql-altertable.html'),
+  ],
+  'rename-table': [
+    doc('ALTER TABLE RENAME', 'sql-altertable.html'),
+  ],
+  'truncate-table': [
+    doc('TRUNCATE TABLE', 'sql-truncate.html'),
+  ],
+  'drop-table': [
+    doc('DROP TABLE', 'sql-droptable.html'),
+    doc('Dependency Tracking', 'ddl-depend.html'),
+  ],
+  'insert-statement': [
+    doc('INSERT', 'sql-insert.html'),
+    doc('Returning Data from Modified Rows', 'dml-returning.html'),
+  ],
+  'update-statement': [
+    doc('UPDATE', 'sql-update.html'),
+    doc('Returning Data from Modified Rows', 'dml-returning.html'),
+  ],
+  'delete-statement': [
+    doc('DELETE', 'sql-delete.html'),
+    doc('Returning Data from Modified Rows', 'dml-returning.html'),
+  ],
+  'delete-truncate-drop': [
+    doc('DELETE', 'sql-delete.html'),
+    doc('TRUNCATE', 'sql-truncate.html'),
+    doc('DROP TABLE', 'sql-droptable.html'),
+  ],
+  transactions: [
+    doc('Transactions', 'tutorial-transactions.html'),
+    doc('BEGIN', 'sql-begin.html'),
+  ],
+  commit: [
+    doc('COMMIT', 'sql-commit.html'),
+  ],
+  rollback: [
+    doc('ROLLBACK', 'sql-rollback.html'),
+  ],
+  savepoint: [
+    doc('SAVEPOINT', 'sql-savepoint.html'),
+    doc('ROLLBACK TO SAVEPOINT', 'sql-rollback-to.html'),
+    doc('RELEASE SAVEPOINT', 'sql-release-savepoint.html'),
+  ],
+  'grant-statement': [
+    doc('GRANT', 'sql-grant.html'),
+  ],
+  'revoke-statement': [
+    doc('REVOKE', 'sql-revoke.html'),
+  ],
+  views: [
+    doc('CREATE VIEW', 'sql-createview.html'),
+  ],
+  'simple-and-complex-views': [
+    doc('CREATE VIEW and Updatable Views', 'sql-createview.html'),
+  ],
+  indexes: [
+    doc('Indexes', 'indexes.html'),
+    doc('CREATE INDEX', 'sql-createindex.html'),
+  ],
+  'sqlplus-utilities': [
+    doc('psql Interactive Terminal', 'app-psql.html'),
+  ],
 };
 
 const docsByChapter = {
