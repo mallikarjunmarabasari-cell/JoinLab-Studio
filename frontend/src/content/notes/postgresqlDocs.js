@@ -266,6 +266,42 @@ const docsByTopic = {
   'dual-table': [
     doc('SELECT Command', 'sql-select.html'),
   ],
+    'subquery-introduction': [
+    doc('Subquery Expressions', 'functions-subquery.html'),
+    doc('Scalar Subqueries', 'sql-expressions.html'),
+  ],
+  'subquery-execution': [
+    doc('Value Expressions and Scalar Subqueries', 'sql-expressions.html'),
+  ],
+  'single-row-subqueries': [
+    doc('Scalar Subqueries', 'sql-expressions.html'),
+  ],
+  'multiple-row-subqueries': [
+    doc('Subquery Expressions', 'functions-subquery.html'),
+  ],
+  'nested-subqueries': [
+    doc('Subquery Expressions', 'functions-subquery.html'),
+    doc('Value Expressions', 'sql-expressions.html'),
+  ],
+  'any-and-all': [
+    doc('ANY and ALL Subquery Expressions', 'functions-subquery.html'),
+  ],
+  'subquery-max-min': [
+    doc('Aggregate Functions', 'functions-aggregate.html'),
+    doc('Subquery Expressions', 'functions-subquery.html'),
+  ],
+  'nth-highest-lowest': [
+    doc('Aggregate Functions', 'functions-aggregate.html'),
+    doc('Sorting Rows', 'queries-order.html'),
+    doc('LIMIT and OFFSET', 'queries-limit.html'),
+  ],
+  'correlated-subqueries': [
+    doc('Correlated Subquery Expressions', 'functions-subquery.html'),
+    doc('Scalar Subqueries', 'sql-expressions.html'),
+  ],
+  'exists-and-not-exists': [
+    doc('EXISTS and NOT EXISTS', 'functions-subquery.html'),
+  ],
 };
 
 const docsByChapter = {
@@ -328,9 +364,13 @@ const docsByChapter = {
 };
 
 export function getPostgreSQLDocsForTopic(topic) {
-  if (!topic || topic.dialect === "oracle") {
-    return [];
-  }
+  if (!topic) return []
 
-  return docsByTopic[topic.slug] ?? docsByChapter[topic.chapterSlug] ?? [];
+  const topicDocs = docsByTopic[topic.slug]
+
+  if (topicDocs) return topicDocs
+
+  if (topic.dialect === 'oracle') return []
+
+  return docsByChapter[topic.chapterSlug] ?? []
 }

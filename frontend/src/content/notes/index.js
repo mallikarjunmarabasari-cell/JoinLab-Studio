@@ -10,6 +10,7 @@ import { chapter03Lessons } from "./lessons/chapter-03.js";
 import { chapter04Lessons } from "./lessons/chapter-04.js";
 import { chapter05Lessons } from './lessons/chapter-05.js';
 import { chapter06Lessons } from './lessons/chapter-06.js';
+import { chapter07Lessons } from './lessons/chapter-07.js';
 
 const allTopics = getAllNoteTopics();
 
@@ -20,6 +21,7 @@ const allLessons = [
   ...chapter04Lessons,
   ...chapter05Lessons,
   ...chapter06Lessons,
+  ...chapter07Lessons,
 ];
 
 const lessonsBySlug = new Map(
