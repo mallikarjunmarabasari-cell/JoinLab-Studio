@@ -1,144 +1,153 @@
-const DOCS_BASE = 'https://www.postgresql.org/docs/18/'
+const DOCS_BASE = "https://www.postgresql.org/docs/18/";
 
-export const POSTGRESQL_DOCS_VERSION = '18'
+export const POSTGRESQL_DOCS_VERSION = "18";
 
 const doc = (title, path) => ({
   title,
   url: `${DOCS_BASE}${path}`,
-})
+});
 
 const docsByTopic = {
-  'data-types-overview': [
-    doc('PostgreSQL Data Types', 'datatype.html'),
+  "data-types-overview": [doc("PostgreSQL Data Types", "datatype.html")],
+
+  "character-data-types": [doc("Character Types", "datatype-character.html")],
+
+  "numeric-data-types": [doc("Numeric Types", "datatype-numeric.html")],
+
+  "date-data-types": [doc("Date/Time Types", "datatype-datetime.html")],
+
+  "null-values": [
+    doc("Data Types", "datatype.html"),
+    doc("Constraints", "ddl-constraints.html"),
   ],
 
-  'character-data-types': [
-    doc('Character Types', 'datatype-character.html'),
+  "constraints-overview": [
+    doc("Constraints", "ddl-constraints.html"),
+    doc("CREATE TABLE", "sql-createtable.html"),
   ],
 
-  'numeric-data-types': [
-    doc('Numeric Types', 'datatype-numeric.html'),
+  "not-null-constraint": [doc("Constraints", "ddl-constraints.html")],
+
+  "unique-constraint": [doc("Unique Constraints", "ddl-constraints.html")],
+
+  "check-constraint": [doc("Check Constraints", "ddl-constraints.html")],
+
+  "primary-key": [doc("Primary Keys", "ddl-constraints.html")],
+
+  "candidate-and-alternate-keys": [doc("Constraints", "ddl-constraints.html")],
+
+  "foreign-key": [doc("Foreign Keys", "ddl-constraints.html")],
+
+  "referential-integrity": [
+    doc("Foreign Keys and Referential Integrity", "ddl-constraints.html"),
   ],
 
-  'date-data-types': [
-    doc('Date/Time Types', 'datatype-datetime.html'),
+  "composite-keys": [
+    doc("Constraints", "ddl-constraints.html"),
+    doc("CREATE TABLE", "sql-createtable.html"),
   ],
 
-  'null-values': [
-    doc('Data Types', 'datatype.html'),
-    doc('Constraints', 'ddl-constraints.html'),
+  "primary-key-vs-unique": [
+    doc("Primary Keys and Unique Constraints", "ddl-constraints.html"),
   ],
 
-  'constraints-overview': [
-    doc('Constraints', 'ddl-constraints.html'),
-    doc('CREATE TABLE', 'sql-createtable.html'),
+  "sql-sublanguages-overview": [
+    doc("PostgreSQL SQL Commands", "sql-commands.html"),
+    doc("SQL Standard Feature Support", "features-sql-standard.html"),
   ],
 
-  'not-null-constraint': [
-    doc('Constraints', 'ddl-constraints.html'),
+  dql: [
+    doc("SELECT Command", "sql-select.html"),
+    doc("Queries", "queries.html"),
   ],
 
-  'unique-constraint': [
-    doc('Unique Constraints', 'ddl-constraints.html'),
+  ddl: [
+    doc("Data Definition", "ddl.html"),
+    doc("CREATE TABLE", "sql-createtable.html"),
+    doc("ALTER TABLE", "sql-altertable.html"),
+    doc("TRUNCATE", "sql-truncate.html"),
+    doc("DROP TABLE", "sql-droptable.html"),
   ],
 
-  'check-constraint': [
-    doc('Check Constraints', 'ddl-constraints.html'),
+  dml: [
+    doc("INSERT", "sql-insert.html"),
+    doc("UPDATE", "sql-update.html"),
+    doc("DELETE", "sql-delete.html"),
   ],
 
-  'primary-key': [
-    doc('Primary Keys', 'ddl-constraints.html'),
+  tcl: [
+    doc("BEGIN", "sql-begin.html"),
+    doc("COMMIT", "sql-commit.html"),
+    doc("ROLLBACK", "sql-rollback.html"),
+    doc("SAVEPOINT", "sql-savepoint.html"),
   ],
 
-  'candidate-and-alternate-keys': [
-    doc('Constraints', 'ddl-constraints.html'),
-  ],
-
-  'foreign-key': [
-    doc('Foreign Keys', 'ddl-constraints.html'),
-  ],
-
-  'referential-integrity': [
-    doc('Foreign Keys and Referential Integrity', 'ddl-constraints.html'),
-  ],
-
-  'composite-keys': [
-    doc('Constraints', 'ddl-constraints.html'),
-    doc('CREATE TABLE', 'sql-createtable.html'),
-  ],
-
-  'primary-key-vs-unique': [
-    doc('Primary Keys and Unique Constraints', 'ddl-constraints.html'),
-  ],
-}
+  dcl: [doc("GRANT", "sql-grant.html"), doc("REVOKE", "sql-revoke.html")],
+};
 
 const docsByChapter = {
-  'introduction-to-sql': [
-    doc('PostgreSQL Tutorial', 'tutorial.html'),
-    doc('The SQL Language', 'sql.html'),
+  "introduction-to-sql": [
+    doc("PostgreSQL Tutorial", "tutorial.html"),
+    doc("The SQL Language", "sql.html"),
   ],
 
-  'data-types-and-constraints': [
-    doc('Data Types', 'datatype.html'),
-    doc('Constraints', 'ddl-constraints.html'),
+  "data-types-and-constraints": [
+    doc("Data Types", "datatype.html"),
+    doc("Constraints", "ddl-constraints.html"),
   ],
 
-  'sql-sublanguages': [
-    doc('SQL Commands', 'sql-commands.html'),
-    doc('Data Definition', 'ddl.html'),
+  "sql-sublanguages": [
+    doc("SQL Commands", "sql-commands.html"),
+    doc("Data Definition", "ddl.html"),
   ],
 
-  'dql-and-query-fundamentals': [
-    doc('Queries', 'queries.html'),
-    doc('SELECT Command', 'sql-select.html'),
+  "dql-and-query-fundamentals": [
+    doc("Queries", "queries.html"),
+    doc("SELECT Command", "sql-select.html"),
   ],
 
-  'sql-operators': [
-    doc('Functions and Operators', 'functions.html'),
-    doc('SQL Expressions', 'sql-expressions.html'),
+  "sql-operators": [
+    doc("Functions and Operators", "functions.html"),
+    doc("SQL Expressions", "sql-expressions.html"),
   ],
 
-  'sql-functions-and-grouping': [
-    doc('Functions and Operators', 'functions.html'),
-    doc('Aggregate Functions', 'functions-aggregate.html'),
+  "sql-functions-and-grouping": [
+    doc("Functions and Operators", "functions.html"),
+    doc("Aggregate Functions", "functions-aggregate.html"),
   ],
 
   subqueries: [
-    doc('Subquery Expressions', 'functions-subquery.html'),
-    doc('SQL Queries', 'queries.html'),
+    doc("Subquery Expressions", "functions-subquery.html"),
+    doc("SQL Queries", "queries.html"),
   ],
 
-  'sql-joins': [
-    doc('Queries and Table Expressions', 'queries.html'),
-    doc('SELECT Command', 'sql-select.html'),
+  "sql-joins": [
+    doc("Queries and Table Expressions", "queries.html"),
+    doc("SELECT Command", "sql-select.html"),
   ],
 
-  'advanced-sql-and-database-concepts': [
-    doc('Common Table Expressions', 'queries-with.html'),
-    doc('Window Functions', 'functions-window.html'),
-    doc('Indexes', 'indexes.html'),
+  "advanced-sql-and-database-concepts": [
+    doc("Common Table Expressions", "queries-with.html"),
+    doc("Window Functions", "functions-window.html"),
+    doc("Indexes", "indexes.html"),
   ],
 
-  'sql-command-details': [
-    doc('SQL Commands', 'sql-commands.html'),
-    doc('Data Definition', 'ddl.html'),
+  "sql-command-details": [
+    doc("SQL Commands", "sql-commands.html"),
+    doc("Data Definition", "ddl.html"),
   ],
 
-  'postgresql-essentials': [
-    doc('PostgreSQL Data Types', 'datatype.html'),
-    doc('Functions and Operators', 'functions.html'),
-    doc('PL/pgSQL', 'plpgsql.html'),
+  "postgresql-essentials": [
+    doc("PostgreSQL Data Types", "datatype.html"),
+    doc("Functions and Operators", "functions.html"),
+    doc("PL/pgSQL", "plpgsql.html"),
   ],
-}
+};
 
 export function getPostgreSQLDocsForTopic(topic) {
-  if (!topic || topic.dialect === 'oracle') {
-    return []
+  if (!topic || topic.dialect === "oracle") {
+    return [];
   }
 
-  return (
-    docsByTopic[topic.slug] ??
-    docsByChapter[topic.chapterSlug] ??
-    []
-  )
+  return docsByTopic[topic.slug] ?? docsByChapter[topic.chapterSlug] ?? [];
 }

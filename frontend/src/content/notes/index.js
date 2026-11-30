@@ -6,10 +6,15 @@ export { noteChapters, getAllNoteTopics };
 
 import { chapter01Lessons } from "./lessons/chapter-01.js";
 import { chapter02Lessons } from "./lessons/chapter-02.js";
+import { chapter03Lessons } from "./lessons/chapter-03.js";
 
 const allTopics = getAllNoteTopics();
 
-const allLessons = [...chapter01Lessons, ...chapter02Lessons];
+const allLessons = [
+  ...chapter01Lessons,
+  ...chapter02Lessons,
+  ...chapter03Lessons,
+];
 
 const lessonsBySlug = new Map(
   allLessons.map((lesson) => [lesson.slug, lesson]),
