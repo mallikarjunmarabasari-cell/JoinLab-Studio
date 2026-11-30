@@ -6,8 +6,10 @@ import PracticePage from './pages/PracticePage.jsx'
 import AuthScreen from './components/AuthScreen.jsx'
 import { supabase } from './lib/supabase'
 
+import '@fortawesome/fontawesome-free/css/solid.min.css'
 import './App.css'
 import NotesPage from './pages/NotesPage.jsx'
+import AboutPage from './pages/AboutPage.jsx'
 import { closeDatabase } from './lib/pglite.js'
 import { closePracticeDatabasesForUser } from './lib/practiceDatabaseService.js'
 
@@ -282,6 +284,8 @@ function App() {
           practiceRequest={practiceRequest}
           onPracticeRequestHandled={handlePracticeRequestHandled}
         />
+      ) : activePage === 'about' ? (
+        <AboutPage />
       ) : (
         <NotesPage
           initialSelectedTopicSlug={selectedNoteTopicSlug}

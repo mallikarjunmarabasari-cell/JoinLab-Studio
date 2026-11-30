@@ -1,0 +1,184 @@
+.about-page {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.about-page-heading {
+  max-width: 780px;
+}
+
+.about-page-heading h2 {
+  max-width: 720px;
+  line-height: 1.2;
+}
+
+.about-page-heading > p:last-child {
+  max-width: 700px;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.about-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(230px, 0.8fr);
+  gap: 28px;
+  align-items: center;
+  padding: 30px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.about-kicker {
+  color: var(--color-accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.about-overview-copy h3 {
+  max-width: 540px;
+  margin: 12px 0;
+  color: var(--color-text);
+  font-size: 23px;
+  line-height: 1.35;
+}
+
+.about-overview-copy p {
+  max-width: 600px;
+  margin: 10px 0 0;
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.about-principles {
+  display: grid;
+  gap: 10px;
+}
+
+.about-principle {
+  padding: 15px 16px;
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+}
+
+.about-principle span,
+.about-step > span {
+  display: block;
+  color: var(--color-subtle);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.about-principle strong {
+  display: block;
+  margin-top: 7px;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.about-capabilities,
+.about-workflow {
+  margin-top: 34px;
+}
+
+.about-section-heading {
+  margin-bottom: 16px;
+}
+
+.about-section-heading h3 {
+  margin: 7px 0 0;
+  color: var(--color-text);
+  font-size: 20px;
+}
+
+.about-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.about-feature-card {
+  min-width: 0;
+  padding: 22px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.about-feature-number {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.about-feature-card h4 {
+  margin: 13px 0 8px;
+  color: var(--color-text);
+  font-size: 17px;
+}
+
+.about-feature-card p,
+.about-step p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.about-workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.about-step {
+  padding: 19px;
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+}
+
+.about-step h4 {
+  margin: 10px 0 7px;
+  color: var(--color-text);
+  font-size: 16px;
+}
+
+.about-disclaimer {
+  margin: 28px 0 0;
+  padding: 17px 0 0;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-subtle);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+@media (max-width: 900px) {
+  .about-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .about-workflow-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .about-overview {
+    padding: 20px;
+  }
+
+  .about-feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .about-overview-copy h3 {
+    font-size: 20px;
+  }
+}

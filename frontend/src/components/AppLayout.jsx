@@ -102,6 +102,22 @@ function AppLayout({
               <span className="sidebar-tag">SOON</span>
             </div>
           </nav>
+
+          <div className="sidebar-divider"></div>
+
+          <p className="sidebar-heading">INFORMATION</p>
+
+          <nav aria-label="Information navigation">
+            <button
+              type="button"
+              className={`sidebar-item ${activePage === 'about' ? 'active' : ''}`}
+              onClick={() => onNavigate('about')}
+              aria-current={activePage === 'about' ? 'page' : undefined}
+            >
+              <i className="fa-solid fa-circle-info" aria-hidden="true" />
+              <span>About</span>
+            </button>
+          </nav>
         </aside>
 
         <main className="main-content">
