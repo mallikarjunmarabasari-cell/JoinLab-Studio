@@ -165,7 +165,7 @@ function NotesReader({ text }) {
             >
               {SPEECH_RATES.map((speed) => (
                 <option key={speed} value={speed}>
-                  {speed}?
+                  {speed}x
                 </option>
               ))}
             </select>

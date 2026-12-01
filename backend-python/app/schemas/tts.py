@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 VoiceName = Literal[
     "en-IN-NeerjaNeural",
-    "en-US-AriaNeural",
+    "en-US-AndrewNeural",
     "en-GB-SoniaNeural",
 ]
 

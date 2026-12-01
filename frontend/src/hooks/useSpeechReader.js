@@ -16,7 +16,7 @@ export const SPEECH_RATES = [0.5, 0.75, 1, 1.5, 1.75, 2]
 
 export const VOICE_OPTIONS = [
   { id: 'en-IN-NeerjaNeural', name: 'Neerja' },
-  { id: 'en-US-AriaNeural', name: 'Aria' },
+  { id: 'en-US-AndrewNeural', name: 'Andrew' },
   { id: 'en-GB-SoniaNeural', name: 'Sonia' },
 ]
 
