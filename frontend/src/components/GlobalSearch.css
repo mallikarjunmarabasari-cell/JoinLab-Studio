@@ -1,0 +1,214 @@
+.global-search-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: min(14vh, 120px) 16px 24px;
+  background: rgba(2, 5, 7, 0.62);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+
+.global-search-dialog {
+  width: min(100%, 640px);
+  max-height: min(72vh, 680px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.38);
+}
+
+.global-search-input-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 17px 19px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.global-search-input-row > i {
+  color: var(--color-accent);
+  font-size: 17px;
+}
+
+.global-search-input-row input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 16px;
+}
+
+.global-search-input-row input::placeholder {
+  color: var(--color-subtle);
+}
+
+.global-search-close {
+  padding: 5px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  background: var(--color-panel);
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.global-search-section-label {
+  padding: 15px 18px 8px;
+  color: var(--color-subtle);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1px;
+}
+
+.global-search-results {
+  min-height: 90px;
+  padding: 5px 9px 12px;
+  overflow-y: auto;
+}
+
+.global-search-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.global-search-result:hover,
+.global-search-result.active {
+  border-color: var(--color-border);
+  background: var(--color-panel-hover);
+}
+
+.global-search-result-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-accent);
+  background: var(--color-panel);
+}
+
+.global-search-result-copy {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+
+.global-search-result-copy strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.global-search-result-copy small {
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.global-search-result-type {
+  flex-shrink: 0;
+  color: var(--color-subtle);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.8px;
+}
+
+.global-search-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 30px 16px;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.global-search-empty > i {
+  color: var(--color-subtle);
+  font-size: 22px;
+}
+
+.global-search-empty p {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 14px;
+}
+
+.global-search-empty span {
+  font-size: 12px;
+}
+
+.global-search-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 11px 17px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-subtle);
+  font-size: 11px;
+}
+
+.global-search-footer span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.global-search-footer kbd {
+  min-width: 20px;
+  padding: 3px 5px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-panel);
+  color: var(--color-muted);
+  font: inherit;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .global-search-backdrop {
+    padding: 9vh 10px 16px;
+  }
+
+  .global-search-dialog {
+    max-height: 78vh;
+    border-radius: 13px;
+  }
+
+  .global-search-input-row {
+    padding: 14px;
+  }
+
+  .global-search-input-row input {
+    font-size: 14px;
+  }
+
+  .global-search-footer {
+    justify-content: space-between;
+    gap: 7px;
+    padding: 10px;
+    font-size: 10px;
+  }
+}

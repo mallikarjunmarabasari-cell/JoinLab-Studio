@@ -1,5 +1,5 @@
 /* ========================================
-   JoinLab Studio - Global Design Foundation
+   SQLDesk - Global Design Foundation
 ======================================== */
 
 :root {
@@ -93,4 +93,115 @@ a {
 ::selection {
   color: #ffffff;
   background: rgba(56, 189, 248, 0.3);
+}
+/* SQLDesk shared theme tokens v1 */
+
+:root {
+  color-scheme: dark;
+
+  /* Mercury — default */
+  --color-bg: #08090A;
+  --color-surface: #111318;
+  --color-panel: #171A21;
+  --color-panel-hover: #20242D;
+
+  --color-border: #2B313D;
+  --color-border-hover: #414A59;
+
+  --color-text: #F3F7F6;
+  --color-muted: #A7B2B0;
+  --color-subtle: #75817F;
+
+  --color-accent: #5DFDCB;
+  --color-accent-hover: #3DE8B8;
+  --color-accent-contrast: #07130F;
+  --color-accent-secondary: #7CC6FE;
+
+  --color-success: #5DFDCB;
+  --color-warning: #F4D35E;
+  --color-danger: #FF7F91;
+
+  --color-code-bg: #0D1015;
+
+  --font-editorial: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --topbar-height: 76px;
+
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+/* Tidal — cyan, mint and rose */
+:root[data-theme="tidal"] {
+  --color-bg: #071216;
+  --color-surface: #0B2027;
+  --color-panel: #10303A;
+  --color-panel-hover: #19434E;
+
+  --color-border: #24515D;
+  --color-border-hover: #347585;
+
+  --color-text: #E9FCFA;
+  --color-muted: #A9D4D9;
+  --color-subtle: #739CA5;
+
+  --color-accent: #00FFC5;
+  --color-accent-hover: #00DFAE;
+  --color-accent-contrast: #03211C;
+  --color-accent-secondary: #ADF5FF;
+
+  --color-success: #00FFC5;
+  --color-warning: #F4D39B;
+  --color-danger: #D55672;
+
+  --color-code-bg: #06161B;
+}
+
+/* Light — neutral paper, white surfaces and forest accent */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-bg: #F3F5F2;
+  --color-surface: #FFFFFF;
+  --color-panel: #F6F8F5;
+  --color-panel-hover: #E9EFE9;
+
+  --color-border: #D8E0D8;
+  --color-border-hover: #AABBAA;
+
+  --color-text: #1C2720;
+  --color-muted: #526257;
+  --color-subtle: #758278;
+
+  --color-accent: #226F54;
+  --color-accent-hover: #195A43;
+  --color-accent-contrast: #FFFFFF;
+  --color-accent-secondary: #87C38F;
+
+  --color-success: #226F54;
+  --color-warning: #A96A19;
+  --color-danger: #B42332;
+
+  --color-code-bg: #F0F3F0;
+}
+/* Shared document foundation */
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+body {
+  color: var(--color-text);
+  background: var(--color-bg);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+::selection {
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-accent) 28%, transparent);
+}
+
+* {
+  scrollbar-color: var(--color-border) transparent;
+  scrollbar-width: thin;
 }

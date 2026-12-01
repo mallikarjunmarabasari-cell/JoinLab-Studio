@@ -10,5 +10,5 @@ router = APIRouter()
 def health_check() -> HealthResponse:
     return HealthResponse(
         status="ok",
-        message="JoinLab Python API is running"
+        message="SQLDesk API is running"
     )

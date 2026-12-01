@@ -2,7 +2,7 @@ function WelcomeMessage({ title, tagline }){ /* defines a component */
     return( /* describes the UI using JSX */
         <header> {/*h1 is an HTML semantic element */}
 
-            {/*Currently, your component has hardcoded text: <h1>JoinLab Studio</h1> */}
+            {/*Currently, your component has hardcoded text: <h1>SQLDesk</h1> */}
             {/* when we want to reuse the same component with different titles */}
             {/* This is where props (properties) come in */}
             <h1>{title}</h1> {/* props (properties) allow a parent component to pass data to a child component */}

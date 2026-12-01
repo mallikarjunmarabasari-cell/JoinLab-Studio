@@ -112,7 +112,7 @@ function AuthScreen() {
             <div className="auth-container">
 
                 <header className="auth-brand">
-                    <div className="auth-brand-mark">JL</div>
+                    <div className="auth-brand-mark">SD</div>
 
                     <div>
                         <h1>SQLDesk</h1>
@@ -130,7 +130,7 @@ function AuthScreen() {
 
                     <p className="auth-description">
                         {isSignUp
-                            ? 'Create an account to access your JoinLab workspace.'
+                            ? 'Create an account to access your SQLDesk workspace.'
                             : 'Sign in to continue working with your SQL projects.'}
                     </p>
 

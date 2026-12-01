@@ -399,3 +399,115 @@
     flex-direction: column;
   }
 }
+
+/* SQLDesk shared typography — Practice */
+
+.practice-panel,
+.selected-dataset-header,
+.dataset-card {
+  padding: 22px;
+  border-radius: 12px;
+}
+
+.practice-panel-heading h3,
+.dataset-card h3,
+.selected-dataset-header h3 {
+  font-size: 17px;
+}
+
+.practice-panel-heading p,
+.selected-dataset-header p,
+.dataset-card p {
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.dataset-category,
+.dataset-version {
+  font-size: 12px;
+}
+
+.dataset-tables span {
+  font-size: 12px;
+}
+
+.practice-primary-button,
+.practice-secondary-button,
+.practice-panel-heading button,
+.practice-back-button,
+.practice-hints button {
+  min-height: 40px;
+  font-size: 14px;
+}
+
+.selected-dataset-header h3 {
+  font-size: 21px;
+}
+
+.practice-navigator {
+  top: calc(var(--topbar-height) + 16px);
+}
+
+.practice-list-number {
+  font-size: 12px;
+}
+
+.practice-list-copy strong {
+  font-size: 13px;
+}
+
+.practice-list-copy small {
+  font-size: 12px;
+}
+
+.difficulty-tag {
+  font-size: 11px;
+}
+
+.practice-instructions > p {
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.practice-hints ol {
+  font-size: 14px;
+}
+
+.practice-code-editor .cm-editor {
+  font-size: 14px;
+}
+
+.practice-editor-toolbar > span {
+  font-size: 13px;
+}
+
+.database-ready {
+  font-size: 12px;
+}
+
+.practice-error,
+.practice-success {
+  font-size: 14px;
+}
+
+.practice-empty {
+  font-size: 14px;
+}
+
+.practice-table-list button {
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .practice-navigator {
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .practice-panel,
+  .selected-dataset-header,
+  .dataset-card {
+    padding: 17px;
+  }
+}
