@@ -18,6 +18,9 @@ import {
 
 import { POSTGRESQL_DOCS_VERSION } from '../content/notes/postgresqlDocs.js'
 
+import NotesReader from '../components/notes/NotesReader.jsx'
+import { buildNotesSpeechText } from '../utils/notesSpeechText.js'
+
 import './NotesPage.css'
 
 function getDialectLabel(dialect) {
@@ -120,6 +123,10 @@ const matchingTopics = searchNoteTopics(searchQuery)
   const selectedLesson = selectedTopic
     ? getTopicLesson(selectedTopic.slug)
     : null
+
+  const speechText = selectedTopic
+    ? buildNotesSpeechText(selectedTopic, selectedLesson)
+    : ''
 
   const documentation = selectedTopic
     ? getTopicDocumentation(selectedTopic.slug)
@@ -313,7 +320,7 @@ const matchingTopics = searchNoteTopics(searchQuery)
           </div>
         </aside>
 
-        <main className="notes-topic-panel">
+        <main className="notes-topic-panel" tabIndex={0} aria-label="SQL notes reading area">
           {selectedTopic ? (
             <article className="notes-topic-page">
               <header className="notes-topic-header">
@@ -338,6 +345,13 @@ const matchingTopics = searchNoteTopics(searchQuery)
                     }
                   </span>
                 </div>
+
+                {speechText && (
+                  <NotesReader
+                    key={selectedTopic.slug}
+                    text={speechText}
+                  />
+                )}
               </header>
 
               <div className="notes-topic-body">

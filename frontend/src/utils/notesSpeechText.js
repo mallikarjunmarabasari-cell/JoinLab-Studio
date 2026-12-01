@@ -1,4 +1,4 @@
-﻿function cleanSpeechText(value) {
+function cleanSpeechText(value) {
   if (typeof value !== 'string') return ''
 
   return value
@@ -6,7 +6,11 @@
     .trim()
 }
 
-function blockToSpeechText(block) {
+function normalizeForComparison(value) {
+  return cleanSpeechText(value).toLowerCase()
+}
+
+function blockToSpeechText(block, sectionHeading = '') {
   if (!block || typeof block !== 'object') return ''
 
   switch (block.type) {
@@ -26,15 +30,10 @@ function blockToSpeechText(block) {
     case 'list': {
       if (!Array.isArray(block.items)) return ''
 
-      const items = block.items
+      return block.items
         .map(cleanSpeechText)
         .filter(Boolean)
-
-      if (!items.length) return ''
-
-      return `List. ${items
-        .map((item, index) => `Item ${index + 1}. ${item}`)
-        .join('. ')}.`
+        .join('. ')
     }
 
     case 'table': {
@@ -47,27 +46,44 @@ function blockToSpeechText(block) {
       }
 
       const columns = block.columns.map(cleanSpeechText)
+      const nonEmptyColumns = columns.filter(Boolean)
+
+      if (!nonEmptyColumns.length) return ''
+
+      const headingMatchesSingleColumn =
+        nonEmptyColumns.length === 1 &&
+        normalizeForComparison(nonEmptyColumns[0]) ===
+          normalizeForComparison(sectionHeading)
+
+      const headerText = headingMatchesSingleColumn
+        ? ''
+        : nonEmptyColumns.join(', ')
 
       const rows = block.rows
         .filter(Array.isArray)
-        .map((row, index) => {
-          const values = columns.map((column, columnIndex) => {
-            const value = cleanSpeechText(row[columnIndex])
+        .map((row) => {
+          return columns
+            .map((column, columnIndex) => {
+              const value = cleanSpeechText(row[columnIndex])
 
-            return value ? `${column}: ${value}` : ''
-          }).filter(Boolean)
+              if (!value) return ''
 
-          return values.length
-            ? `Row ${index + 1}. ${values.join('. ')}.`
-            : ''
+              // A single-column table is clearer when read as a list
+              // of values after its heading.
+              if (nonEmptyColumns.length === 1) {
+                return value
+              }
+
+              return column ? `${column}: ${value}` : value
+            })
+            .filter(Boolean)
+            .join('. ')
         })
         .filter(Boolean)
 
-      return [
-        'Table.',
-        `Column headings: ${columns.join(', ')}.`,
-        ...rows,
-      ].join(' ')
+      return [headerText, ...rows]
+        .filter(Boolean)
+        .join('. ')
     }
 
     default:
@@ -76,8 +92,7 @@ function blockToSpeechText(block) {
 }
 
 /**
- * Converts the selected SQLDesk topic and its structured lesson
- * into plain text suitable for browser speech synthesis.
+ * Converts a structured SQLDesk lesson into natural speech text.
  */
 export function buildNotesSpeechText(topic, lesson) {
   if (!topic || !lesson || !Array.isArray(lesson.sections)) {
@@ -89,17 +104,45 @@ export function buildNotesSpeechText(topic, lesson) {
     cleanSpeechText(topic.summary),
   ].filter(Boolean)
 
+  let pendingTableHeading = ''
+
   for (const section of lesson.sections) {
     const heading = cleanSpeechText(section.heading)
+    const isGenericHeading = /^(section|table)$/i.test(heading)
 
-    if (heading) {
-      segments.push(`Section. ${heading}.`)
+    const repeatsPreviousTableHeading =
+      Boolean(heading) &&
+      Boolean(pendingTableHeading) &&
+      normalizeForComparison(heading) === pendingTableHeading
+
+    pendingTableHeading = ''
+
+    if (
+      heading &&
+      !isGenericHeading &&
+      !repeatsPreviousTableHeading
+    ) {
+      segments.push(`${heading}.`)
     }
 
     if (!Array.isArray(section.blocks)) continue
 
     for (const block of section.blocks) {
-      const text = blockToSpeechText(block)
+      if (
+        isGenericHeading &&
+        block.type === 'table' &&
+        Array.isArray(block.columns)
+      ) {
+        const columns = block.columns
+          .map(cleanSpeechText)
+          .filter(Boolean)
+
+        if (columns.length === 1) {
+          pendingTableHeading = normalizeForComparison(columns[0])
+        }
+      }
+
+      const text = blockToSpeechText(block, heading)
 
       if (text) {
         segments.push(text)
@@ -111,9 +154,7 @@ export function buildNotesSpeechText(topic, lesson) {
 }
 
 /**
- * Splits long content into smaller utterances without normally
- * breaking sentences. A long individual sentence is split at
- * word boundaries.
+ * Splits long content into smaller utterances.
  */
 export function splitSpeechText(text, maxLength = 220) {
   const normalized = cleanSpeechText(text)
