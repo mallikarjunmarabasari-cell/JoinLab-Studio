@@ -44,6 +44,7 @@ function getErrorMessage(error) {
 
 function PracticePage({
     user,
+    theme = 'mercury',
     practiceRequest,
     onPracticeRequestHandled,
 }) {
@@ -846,7 +847,7 @@ function PracticePage({
                                                 <CodeMirror
                                                     value={sql}
                                                     height="250px"
-                                                    theme="dark"
+                                                    theme={theme === 'light' ? 'light' : 'dark'}
                                                     extensions={[
                                                         sqlLanguage({ dialect: PostgreSQL }),
                                                     ]}

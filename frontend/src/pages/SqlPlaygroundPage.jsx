@@ -97,7 +97,7 @@ function formatColumnType(column) {
   return column.data_type
 }
 
-function SqlPlaygroundPage({ user }) {
+function SqlPlaygroundPage({ user, theme = 'mercury' }) {
   // SQL editor state
   const [sql, setSql] = useState(
     "SELECT 1 AS result, 'SQLDesk PostgreSQL' AS message;"
@@ -588,7 +588,7 @@ function SqlPlaygroundPage({ user }) {
                 <CodeMirror
                   value={sql}
                   height="180px"
-                  theme="dark"
+                  theme={theme === 'light' ? 'light' : 'dark'}
                   extensions={[
                     sqlLanguage({ dialect: PostgreSQL })
                   ]}

@@ -811,3 +811,983 @@
   font-size: 14px;
   text-align: center;
 }
+/* SQLDesk shared application shell v1 */
+
+.app-shell {
+  min-height: 100vh;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+/* Sticky application header */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  min-height: var(--topbar-height);
+  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  border-bottom: 1px solid var(--color-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.brand-mark {
+  color: var(--color-accent-contrast);
+}
+
+.brand h1 {
+  font-size: 18px;
+  letter-spacing: -0.3px;
+}
+
+.brand p {
+  font-size: 13px;
+}
+
+.connection-status {
+  font-size: 13px;
+}
+
+.account-label {
+  font-size: 11px;
+}
+
+.account-email {
+  font-size: 13px;
+}
+
+.sign-out-button {
+  min-height: 40px;
+  padding: 9px 14px;
+  font-size: 13px;
+}
+
+/* Theme selector */
+.theme-control {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.theme-control label {
+  color: var(--color-subtle);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.9px;
+}
+
+.theme-control select {
+  min-width: 112px;
+  min-height: 38px;
+  padding: 7px 30px 7px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  background: var(--color-panel);
+  color: var(--color-text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.theme-control select:hover {
+  border-color: var(--color-border-hover);
+}
+
+.theme-control select:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Sticky desktop navigation */
+.workspace-layout {
+  min-height: calc(100vh - var(--topbar-height));
+  align-items: stretch;
+}
+
+.sidebar {
+  position: sticky;
+  top: var(--topbar-height);
+  align-self: start;
+  height: calc(100vh - var(--topbar-height));
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-surface);
+}
+
+.sidebar-heading {
+  font-size: 11px;
+}
+
+.sidebar nav {
+  gap: 4px;
+}
+
+.sidebar-item {
+  min-height: 42px;
+  margin-bottom: 0;
+  font-size: 14px;
+}
+
+.sidebar-item.active,
+.sidebar nav button.sidebar-item.active {
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  border-color: color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+
+.sidebar nav button.sidebar-item:hover {
+  color: var(--color-text);
+  background: var(--color-panel-hover);
+}
+
+.sidebar-tag {
+  font-size: 10px;
+}
+
+/* Main workspace spacing and typography */
+.main-content {
+  min-width: 0;
+  padding: clamp(22px, 2.5vw, 38px) clamp(18px, 3vw, 44px);
+}
+
+.page-heading {
+  margin-bottom: 28px;
+}
+
+.page-heading .eyebrow {
+  font-size: 11px;
+}
+
+.page-heading h2 {
+  font-size: clamp(26px, 2.4vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -0.8px;
+}
+
+.page-heading p {
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.panel {
+  padding: 22px;
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.panel-heading h3,
+.panel-heading h4 {
+  font-size: 16px;
+}
+
+.panel-heading > span {
+  font-size: 12px;
+}
+
+.empty-state {
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* Editor and result controls */
+.sql-editor {
+  background: var(--color-code-bg);
+  color: var(--color-text);
+  font-size: 14px;
+}
+
+.sql-editor-container .cm-editor,
+.practice-code-editor .cm-editor {
+  font-size: 14px;
+}
+
+.editor-toolbar button {
+  min-height: 40px;
+  color: var(--color-accent-contrast);
+  font-size: 14px;
+}
+
+.dataset-load-button {
+  min-height: 40px;
+  font-size: 14px;
+}
+
+.query-duration,
+.dataset-message {
+  font-size: 14px;
+}
+
+/* Saved scripts */
+.saved-scripts-header h4 {
+  font-size: 16px;
+}
+
+.saved-scripts-header button,
+.saved-script-actions button,
+.saved-script-item-actions button {
+  min-height: 38px;
+  font-size: 13px;
+}
+
+.saved-script-form label {
+  font-size: 14px;
+}
+
+.saved-script-form input {
+  min-height: 42px;
+  font-size: 14px;
+}
+
+.saved-script-details strong {
+  font-size: 14px;
+}
+
+.saved-script-details span {
+  font-size: 12px;
+}
+
+/* Theme-aware focus indicators */
+:where(
+  button,
+  input,
+  textarea,
+  select,
+  a,
+  [tabindex]
+):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Mobile: one compact, horizontally scrollable navigation row */
+@media (max-width: 760px) {
+  .sidebar {
+    position: relative;
+    top: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    padding: 9px 14px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .sidebar nav {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    gap: 4px;
+    width: max-content;
+  }
+
+  .sidebar nav .sidebar-item {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 40px;
+    padding: 8px 11px;
+    white-space: nowrap;
+  }
+
+  .sidebar-heading,
+  .sidebar-divider {
+    display: none;
+  }
+
+  .main-content {
+    padding: 22px 18px 32px;
+  }
+
+  .theme-control {
+    flex: 0 0 auto;
+  }
+
+  .theme-control select {
+    min-width: 108px;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar {
+    gap: 12px;
+    padding: 11px 13px;
+  }
+
+  .brand {
+    gap: 9px;
+  }
+
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+  }
+
+  .brand h1 {
+    font-size: 16px;
+  }
+
+  .brand p {
+    font-size: 12px;
+  }
+
+  .topbar-right {
+    justify-content: space-between;
+    gap: 9px;
+  }
+
+  .theme-control {
+    gap: 6px;
+  }
+
+  .theme-control label {
+    font-size: 9px;
+  }
+
+  .theme-control select {
+    min-width: 100px;
+    max-width: 116px;
+    font-size: 12px;
+  }
+
+  .account-controls {
+    gap: 8px;
+    padding-left: 9px;
+  }
+
+  .account-email {
+    max-width: 115px;
+    font-size: 11px;
+  }
+
+  .sign-out-button {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .main-content {
+    padding: 19px 13px 28px;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* SQLDesk centered glass header and responsive navigation v2 */
+
+/* Centered floating glass header */
+.topbar {
+  position: sticky;
+  top: 12px;
+  z-index: 100;
+  width: min(80vw, 1440px);
+  min-height: 72px;
+  margin: 12px auto 0;
+  padding: 10px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color-surface) 86%, transparent);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  flex-wrap: nowrap;
+}
+
+.topbar-right {
+  flex-wrap: nowrap;
+  gap: 15px;
+}
+
+.workspace-layout {
+  min-height: calc(100vh - var(--topbar-height) - 24px);
+}
+
+.sidebar {
+  position: sticky;
+  top: calc(var(--topbar-height) + 24px);
+  height: calc(100dvh - var(--topbar-height) - 36px);
+  overflow-y: auto;
+}
+
+.primary-nav {
+  display: grid;
+  gap: 6px;
+}
+
+.sidebar nav .sidebar-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+
+.sidebar nav .sidebar-item > i {
+  width: 18px;
+  flex-shrink: 0;
+  color: var(--color-muted);
+  font-size: 15px;
+  text-align: center;
+}
+
+.sidebar nav .sidebar-item.active > i {
+  color: var(--color-accent);
+}
+
+/* Header search action */
+.global-search-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  padding: 7px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-panel);
+  color: var(--color-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.global-search-trigger:hover {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.global-search-trigger > i {
+  color: var(--color-accent);
+}
+
+.global-search-trigger kbd,
+.theme-shortcut {
+  padding: 3px 5px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-bg);
+  color: var(--color-subtle);
+  font: inherit;
+  font-size: 10px;
+}
+
+.theme-control {
+  gap: 7px;
+}
+
+.theme-control select {
+  min-height: 38px;
+}
+
+/* Theme-safe editor and button colors */
+.sql-editor {
+  background: var(--color-code-bg);
+  color: var(--color-text);
+}
+
+.editor-toolbar button,
+.practice-primary-button,
+.saved-script-actions button:first-child {
+  color: var(--color-accent-contrast);
+}
+
+.notes-content-code {
+  background: var(--color-code-bg);
+}
+
+:root[data-theme="light"] .notes-content-code code {
+  color: #25483A;
+}
+
+:root[data-theme="light"] .cm-editor {
+  color-scheme: light;
+}
+
+:root[data-theme="light"] .cm-editor,
+:root[data-theme="light"] .cm-scroller {
+  background: #F7F9F7;
+  color: #1C2720;
+}
+
+:root[data-theme="light"] .cm-gutters {
+  background: #EEF2EE;
+  color: #69776C;
+  border-right: 1px solid #D8E0D8;
+}
+
+:root[data-theme="light"] .cm-activeLine,
+:root[data-theme="light"] .cm-activeLineGutter {
+  background: #E8F0E9;
+}
+
+:root[data-theme="light"] .cm-cursor {
+  border-left-color: #226F54;
+}
+
+/* Mid-size desktop */
+@media (max-width: 1150px) and (min-width: 761px) {
+  .topbar {
+    width: calc(100% - 32px);
+  }
+
+  .connection-status {
+    display: none;
+  }
+
+  .topbar-right {
+    gap: 12px;
+  }
+
+  .account-email {
+    max-width: 155px;
+  }
+}
+
+/* Mobile header and bottom icon dock */
+@media (max-width: 760px) {
+  .topbar {
+    position: sticky;
+    top: 8px;
+    width: calc(100% - 18px);
+    min-height: 54px;
+    margin: 8px auto 0;
+    padding: 7px 11px;
+    border-radius: 13px;
+    gap: 8px;
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+
+  .brand h1 {
+    font-size: 15px;
+  }
+
+  .brand p,
+  .connection-status,
+  .account-identity,
+  .theme-control label,
+  .theme-shortcut,
+  .global-search-trigger span,
+  .global-search-trigger kbd {
+    display: none;
+  }
+
+  .topbar-right {
+    width: auto;
+    flex: 0 0 auto;
+    gap: 7px;
+  }
+
+  .global-search-trigger {
+    width: 35px;
+    min-width: 35px;
+    min-height: 35px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .theme-control select {
+    width: 92px;
+    min-width: 92px;
+    min-height: 35px;
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+
+  .account-controls {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .sign-out-button {
+    min-height: 35px;
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+
+  .workspace-layout {
+    display: block;
+    min-height: auto;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: auto;
+    right: auto;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 50%;
+    z-index: 150;
+    display: flex;
+    width: min(94vw, 520px);
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    padding: 6px;
+    overflow: visible;
+    transform: translateX(-50%);
+    border: 1px solid var(--color-border);
+    border-radius: 17px;
+    background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.32);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+  }
+
+  .primary-nav {
+    display: flex;
+    width: 100%;
+    justify-content: space-around;
+    gap: 3px;
+  }
+
+  .sidebar nav .sidebar-item {
+    display: flex;
+    flex: 1 1 25%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 57px;
+    padding: 5px 3px;
+    margin: 0;
+    border-radius: 11px;
+    text-align: center;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .sidebar nav .sidebar-item > i {
+    width: auto;
+    font-size: 17px;
+  }
+
+  .sidebar nav .sidebar-item > span {
+    overflow: hidden;
+    max-width: 100%;
+    text-overflow: ellipsis;
+    font-size: 10px;
+  }
+
+  .sidebar nav .sidebar-item.active {
+    background: color-mix(in srgb, var(--color-accent) 13%, transparent);
+  }
+
+  .main-content {
+    padding: 21px 17px calc(116px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 420px) {
+  .topbar {
+    width: calc(100% - 14px);
+    padding-inline: 8px;
+  }
+
+  .brand-mark {
+    width: 31px;
+    height: 31px;
+  }
+
+  .brand h1 {
+    font-size: 14px;
+  }
+
+  .theme-control select {
+    width: 82px;
+    min-width: 82px;
+  }
+
+  .sign-out-button {
+    padding-inline: 6px;
+    font-size: 10px;
+  }
+
+  .sidebar {
+    width: 96vw;
+  }
+
+  .main-content {
+    padding-inline: 12px;
+  }
+}
+
+/* SQLDesk mobile navigation refinement v3 */
+
+@media (max-width: 760px) {
+  /* Keep the compact header on one line */
+  .topbar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    width: calc(100% - 18px);
+    min-width: 0;
+  }
+
+  .brand {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .brand h1 {
+    white-space: nowrap;
+  }
+
+  .topbar-right {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    align-items: center;
+    width: auto;
+    min-width: 0;
+    gap: 7px;
+  }
+
+  /* Visible search pill instead of an icon-only control */
+  .global-search-trigger {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: auto !important;
+    min-width: 76px;
+    min-height: 35px;
+    padding: 0 9px !important;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-panel);
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+
+  .global-search-trigger > i {
+    display: inline-block !important;
+    visibility: visible !important;
+    color: var(--color-accent);
+    font-size: 13px;
+  }
+
+  .global-search-trigger span {
+    display: inline !important;
+    color: var(--color-text);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .global-search-trigger kbd {
+    display: none !important;
+  }
+
+  /* Stronger bottom dock */
+  .sidebar {
+    position: fixed;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 200;
+    width: min(94vw, 520px);
+    padding: 6px;
+    border: 1px solid var(--color-border);
+    border-radius: 17px;
+    background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+  }
+
+  .primary-nav {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-around;
+    width: 100%;
+    gap: 4px;
+  }
+
+  .sidebar nav .sidebar-item {
+    display: flex !important;
+    flex: 1 1 25%;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    min-width: 0;
+    min-height: 62px;
+    padding: 6px 3px !important;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* Explicit Font Awesome font settings for visible dock icons */
+  .sidebar nav .sidebar-item > i {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: auto !important;
+    height: 21px;
+    flex: 0 0 21px;
+    color: var(--color-muted);
+    font-family: "Font Awesome 7 Free" !important;
+    font-size: 19px !important;
+    font-weight: 900 !important;
+    line-height: 21px;
+    text-align: center;
+  }
+
+  .sidebar nav .sidebar-item.active > i {
+    color: var(--color-accent);
+  }
+
+  .sidebar nav .sidebar-item > span {
+    display: block !important;
+    visibility: visible !important;
+    max-width: 100%;
+    overflow: hidden;
+    color: inherit;
+    font-size: 10px !important;
+    font-weight: 650;
+    line-height: 14px;
+    text-overflow: ellipsis;
+  }
+
+  .sidebar nav .sidebar-item.active {
+    border-color: color-mix(in srgb, var(--color-accent) 24%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 13%, transparent);
+    color: var(--color-accent);
+  }
+
+  /* Reserve more space below content for the floating dock */
+  .main-content {
+    padding-bottom: calc(132px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .topbar {
+    width: calc(100% - 14px);
+    padding-inline: 8px;
+    gap: 6px;
+  }
+
+  .topbar-right {
+    gap: 6px;
+  }
+
+  .global-search-trigger {
+    min-width: 72px;
+    padding-inline: 7px !important;
+  }
+
+  .global-search-trigger span {
+    font-size: 10px;
+  }
+
+  .theme-control select {
+    width: 82px;
+    min-width: 82px;
+  }
+
+  .sign-out-button {
+    padding-inline: 6px;
+  }
+
+  .sidebar {
+    width: 96vw;
+  }
+}
+
+/* About information icon visibility */
+.about-compact-eyebrow i.fa-circle-info,
+.about-compact-icon i {
+  display: inline-block;
+  visibility: visible;
+  opacity: 1;
+  font-family: "Font Awesome 7 Free";
+  font-weight: 900;
+}
+
+/* SQLDesk mobile icon and label visibility v4 */
+
+@media (max-width: 760px) {
+  .sidebar nav.primary-nav > button.sidebar-item {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+  }
+
+  .sidebar nav.primary-nav > button.sidebar-item > i.fa-solid {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 21px !important;
+    height: 21px !important;
+    flex: 0 0 21px !important;
+    color: var(--color-muted);
+    font-family: "Font Awesome 7 Free" !important;
+    font-style: normal !important;
+    font-size: 19px !important;
+    font-weight: 900 !important;
+    line-height: 21px !important;
+    text-align: center;
+  }
+
+  .sidebar nav.primary-nav > button.sidebar-item > span {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 14px;
+    max-width: 100%;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: var(--color-text) !important;
+    font-family: inherit !important;
+    font-size: 10px !important;
+    font-weight: 650 !important;
+    line-height: 14px !important;
+    text-align: center !important;
+    text-indent: 0 !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+}
+
+/* About page Font Awesome 7 icon rendering */
+.about-compact-eyebrow > i.fa-solid.fa-circle-info,
+.about-compact-icon > i.fa-solid {
+  font-family: "Font Awesome 7 Free" !important;
+  font-style: normal !important;
+  font-weight: 900 !important;
+}

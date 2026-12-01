@@ -9,6 +9,7 @@ import { supabase } from './lib/supabase'
 import '@fortawesome/fontawesome-free/css/solid.min.css'
 import './App.css'
 import NotesPage from './pages/NotesPage.jsx'
+import GlobalSearch from './components/GlobalSearch.jsx'
 import AboutPage from './pages/AboutPage.jsx'
 import { closeDatabase } from './lib/pglite.js'
 import { closePracticeDatabasesForUser } from './lib/practiceDatabaseService.js'
@@ -19,8 +20,21 @@ const API_BASE_URL = (
 
 function App() {
   const [session, setSession] = useState(null)
+  const [isSearchOpen, setIsSearchOpen] = useState(false)
+  const [theme, setTheme] = useState(() => {
+    try {
+      const savedTheme = window.localStorage.getItem('sqldesk-theme')
+
+      return ['mercury', 'tidal', 'light'].includes(savedTheme)
+        ? savedTheme
+        : 'mercury'
+    } catch {
+      return 'mercury'
+    }
+  })
   const [activePage, setActivePage] = useState('playground')
   const [selectedNoteTopicSlug, setSelectedNoteTopicSlug] = useState(null)
+  const [notesNavigationVersion, setNotesNavigationVersion] = useState(0)
   const [practiceRequest, setPracticeRequest] = useState(null)
   const [isAuthReady, setIsAuthReady] = useState(false)
 
@@ -29,6 +43,14 @@ function App() {
   const [signOutError, setSignOutError] = useState('')
 
   const [isSigningOut, setIsSigningOut] = useState(false)
+  const handleGlobalNoteSelection = useCallback((slug) => {
+    setSelectedNoteTopicSlug(slug)
+    setNotesNavigationVersion((version) => version + 1)
+  }, [])
+
+  const handleCloseSearch = useCallback(() => {
+    setIsSearchOpen(false)
+  }, [])
 
   const accessToken = session?.access_token
   const sessionUserId = session?.user?.id
@@ -50,6 +72,61 @@ function App() {
     )
   }, [])
 
+  // Apply and persist the selected color theme.
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+
+    try {
+      window.localStorage.setItem('sqldesk-theme', theme)
+    } catch {
+      // Theme remains active for the current session if storage is unavailable.
+    }
+  }, [theme])
+  // Global search and theme keyboard shortcuts.
+  useEffect(() => {
+    function handleGlobalSearchShortcuts(event) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setIsSearchOpen(true)
+        return
+      }
+
+      const target = event.target
+
+      const isTypingSurface =
+        target instanceof HTMLElement &&
+        (
+          target.isContentEditable ||
+          target.matches(
+            'input, textarea, select, [contenteditable="true"], .cm-content, .cm-line'
+          )
+        )
+
+      if (
+        !isTypingSurface &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey &&
+        !event.repeat &&
+        event.key.toLowerCase() === 's'
+      ) {
+        event.preventDefault()
+
+        setTheme((currentTheme) => {
+          const themes = ['mercury', 'tidal', 'light']
+          const currentIndex = themes.indexOf(currentTheme)
+
+          return themes[(currentIndex + 1) % themes.length]
+        })
+      }
+    }
+
+    window.addEventListener('keydown', handleGlobalSearchShortcuts)
+
+    return () => {
+      window.removeEventListener('keydown', handleGlobalSearchShortcuts)
+    }
+  }, [])
   // Listen for session restoration, sign-in, sign-out and token refresh.
   useEffect(() => {
     const {
@@ -275,12 +352,16 @@ function App() {
       signOutError={signOutError}
       activePage={activePage}
       onNavigate={setActivePage}
+      theme={theme}
+      onThemeChange={setTheme}
+      onOpenSearch={() => setIsSearchOpen(true)}
     >
       {activePage === 'playground' ? (
-        <SqlPlaygroundPage user={currentVerification.user} />
+        <SqlPlaygroundPage user={currentVerification.user} theme={theme} />
       ) : activePage === 'practice' ? (
         <PracticePage
           user={currentVerification.user}
+          theme={theme}
           practiceRequest={practiceRequest}
           onPracticeRequestHandled={handlePracticeRequestHandled}
         />
@@ -288,11 +369,19 @@ function App() {
         <AboutPage />
       ) : (
         <NotesPage
+          key={notesNavigationVersion}
           initialSelectedTopicSlug={selectedNoteTopicSlug}
           onSelectedTopicChange={setSelectedNoteTopicSlug}
           onOpenPractice={handleOpenPractice}
         />
       )}
+      <GlobalSearch
+        key={isSearchOpen ? 'open' : 'closed'}
+        isOpen={isSearchOpen}
+        onClose={handleCloseSearch}
+        onNavigate={setActivePage}
+        onSelectTopic={handleGlobalNoteSelection}
+      />
     </AppLayout>
   )
 }

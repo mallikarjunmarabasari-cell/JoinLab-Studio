@@ -110,7 +110,7 @@ function NotesPage({
     () => new Set([initialTopic?.chapterSlug ?? noteChapters[0]?.slug])
   )
 
-  const matchingTopics = searchNoteTopics(searchQuery)
+const matchingTopics = searchNoteTopics(searchQuery)
 
   const selectedTopic =
     matchingTopics.find(

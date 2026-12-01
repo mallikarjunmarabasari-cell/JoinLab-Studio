@@ -550,3 +550,145 @@
     gap: 8px;
   }
 }
+/* SQLDesk shared typography — Notes */
+
+.notes-page-header h2 {
+  font-family: var(--font-editorial);
+  font-size: 30px;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+}
+
+.notes-page-header p {
+  font-size: 15px;
+}
+
+.notes-version-label {
+  font-size: 12px;
+}
+
+.notes-chapter-panel {
+  top: calc(var(--topbar-height) + 16px);
+  max-height: calc(100dvh - var(--topbar-height) - 32px);
+}
+
+.notes-search label {
+  font-size: 13px;
+}
+
+.notes-search input {
+  min-height: 42px;
+  font-size: 14px;
+}
+
+.notes-search > span {
+  font-size: 12px;
+}
+
+.notes-chapter-title {
+  font-size: 14px;
+}
+
+.notes-chapter-count {
+  font-size: 12px;
+}
+
+.notes-topic-link {
+  font-size: 13px;
+}
+
+.notes-no-results {
+  font-size: 14px;
+}
+
+.notes-topic-header h1 {
+  font-family: var(--font-editorial);
+  font-size: 30px;
+  line-height: 1.25;
+  letter-spacing: -0.5px;
+}
+
+.notes-topic-summary {
+  font-size: 15px;
+}
+
+.notes-topic-meta span {
+  font-size: 12px;
+}
+
+.notes-topic-body {
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.notes-documentation h3 {
+  font-size: 15px;
+}
+
+.notes-documentation > p {
+  font-size: 13px;
+}
+
+.notes-documentation-links a {
+  font-size: 13px;
+}
+
+.notes-content-section h2 {
+  font-size: 20px;
+}
+
+.notes-content-paragraph,
+.notes-content-list {
+  font-size: 14px;
+  line-height: 1.85;
+}
+
+.notes-content-code {
+  background: var(--color-code-bg);
+}
+
+.notes-content-code-label {
+  font-size: 11px;
+}
+
+.notes-content-code code {
+  font-size: 13px;
+}
+
+.notes-content-table {
+  font-size: 13px;
+}
+
+.notes-content-pending {
+  font-size: 13px;
+}
+
+.notes-practice-links-header h3 {
+  font-size: 17px;
+}
+
+.notes-practice-links-header p {
+  font-size: 14px;
+}
+
+.notes-practice-link {
+  background: var(--color-bg);
+}
+
+.notes-practice-link-copy strong {
+  font-size: 14px;
+}
+
+.notes-practice-link-copy small {
+  font-size: 12px;
+}
+
+.notes-practice-link-action {
+  font-size: 13px;
+}
+
+.notes-topic-link.active {
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  border-color: color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
