@@ -1,3 +1,5 @@
+import { Palette } from 'lucide-react'
+import StaggeredMenu from './navigation/StaggeredMenu.jsx'
 import './SqlPlayground.css'
 
 function AppLayout({
@@ -15,14 +17,23 @@ function AppLayout({
   return (
     <div className="app-shell">
       <header className="topbar">
-        <div className="brand">
-          <div className="brand-mark">SD</div>
+        <button
+          type="button"
+          className="brand brand-home-button"
+          onClick={() => {
+            onNavigate('playground')
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }}
+          aria-label="SQLDesk home — open SQL Playground"
+          title="Go to SQLDesk home"
+        >
+          <span className="brand-mark" aria-hidden="true">SD</span>
 
-          <div>
-            <h1>SQLDesk</h1>
-            <p>PostgreSQL workspace</p>
-          </div>
-        </div>
+          <span className="brand-copy">
+            <span className="brand-title">SQLDesk</span>
+            <span className="brand-subtitle">PostgreSQL workspace</span>
+          </span>
+        </button>
 
         <div className="topbar-right">
           <div className="connection-status">
@@ -37,26 +48,19 @@ function AppLayout({
             title="Search SQLDesk · Ctrl+K"
           >
             <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
-            <span>Search</span>
+            <span>Search pages, notes and SQL topics</span>
             <kbd>Ctrl K</kbd>
           </button>
 
-          <div className="theme-control">
-            <label htmlFor="sqldesk-theme">THEME</label>
-
-            <select
-              id="sqldesk-theme"
-              value={theme}
-              onChange={(event) => onThemeChange(event.target.value)}
-              title="Press S to cycle themes"
-            >
-              <option value="mercury">Mercury</option>
-              <option value="tidal">Tidal</option>
-              <option value="light">Light</option>
-            </select>
-
-            <kbd className="theme-shortcut">S</kbd>
-          </div>
+          <button
+            type="button"
+            className="theme-cycle-button"
+            onClick={() => onThemeChange(theme === 'mercury' ? 'tidal' : theme === 'tidal' ? 'light' : 'mercury')}
+            aria-label="Change theme"
+            title="Change theme · S"
+          >
+            <Palette size={17} aria-hidden="true" />
+          </button>
 
           <div className="account-controls">
             <div className="account-identity">
@@ -65,7 +69,6 @@ function AppLayout({
                 {user?.email || 'Authenticated user'}
               </span>
             </div>
-
             <button
               type="button"
               className="sign-out-button"
@@ -85,57 +88,15 @@ function AppLayout({
       </header>
 
       <div className="workspace-layout">
-        <aside className="sidebar" aria-label="Primary navigation">
-          <nav className="primary-nav" aria-label="Main navigation">
-            <button
-              type="button"
-              className={`sidebar-item ${activePage === 'playground' ? 'active' : ''}`}
-              onClick={() => onNavigate('playground')}
-              aria-current={activePage === 'playground' ? 'page' : undefined}
-              title="SQL Playground"
-            >
-              <i className="fa-solid fa-terminal" aria-hidden="true" />
-              <span>Playground</span>
-            </button>
+        <aside className="workspace-sidebar" aria-label="Primary navigation">
+          <div className="workspace-sidebar-menu">
+            <StaggeredMenu activePage={activePage} onNavigate={onNavigate} />
+          </div>
 
-            <button
-              type="button"
-              className={`sidebar-item ${activePage === 'notes' ? 'active' : ''}`}
-              onClick={() => onNavigate('notes')}
-              aria-current={activePage === 'notes' ? 'page' : undefined}
-              title="Notes"
-            >
-              <i className="fa-solid fa-book-open" aria-hidden="true" />
-              <span>Notes</span>
-            </button>
 
-            <button
-              type="button"
-              className={`sidebar-item ${activePage === 'practice' ? 'active' : ''}`}
-              onClick={() => onNavigate('practice')}
-              aria-current={activePage === 'practice' ? 'page' : undefined}
-              title="Practice"
-            >
-              <i className="fa-solid fa-list-check" aria-hidden="true" />
-              <span>Practice</span>
-            </button>
-
-            <button
-              type="button"
-              className={`sidebar-item ${activePage === 'about' ? 'active' : ''}`}
-              onClick={() => onNavigate('about')}
-              aria-current={activePage === 'about' ? 'page' : undefined}
-              title="About SQLDesk"
-            >
-              <i className="fa-solid fa-circle-info" aria-hidden="true" />
-              <span>About</span>
-            </button>
-          </nav>
         </aside>
 
-        <main className="main-content">
-          {children}
-        </main>
+        <main className={`main-content ${activePage === 'playground' ? 'main-content--playground' : ''}`}>{children}</main>
       </div>
     </div>
   )

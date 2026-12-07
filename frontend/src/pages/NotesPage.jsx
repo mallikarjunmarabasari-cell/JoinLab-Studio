@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import {useCallback, useEffect, useMemo, useState} from 'react'
 
 import { getTopicLesson } from '../content/notes/index.js'
 
@@ -12,12 +12,13 @@ import {
 import {
   noteChapters,
   getAllNoteTopics,
-  searchNoteTopics,
   getTopicDocumentation,
 } from '../content/notes/index.js'
 
 import { POSTGRESQL_DOCS_VERSION } from '../content/notes/postgresqlDocs.js'
 
+import { ArrowLeft, ArrowRight } from 'lucide-react'
+import ClickSpark from '../components/animations/ClickSpark.jsx'
 import NotesReader from '../components/notes/NotesReader.jsx'
 import { buildNotesSpeechText } from '../utils/notesSpeechText.js'
 
@@ -104,16 +105,11 @@ function NotesPage({
       (topic) => topic.slug === initialSelectedTopicSlug
     ) ?? allTopics[0] ?? null
 
-  const [searchQuery, setSearchQuery] = useState('')
   const [selectedTopicSlug, setSelectedTopicSlug] = useState(
     () => initialTopic?.slug ?? null
   )
 
-  const [expandedChapters, setExpandedChapters] = useState(
-    () => new Set([initialTopic?.chapterSlug ?? noteChapters[0]?.slug])
-  )
-
-const matchingTopics = searchNoteTopics(searchQuery)
+const matchingTopics = allTopics
 
   const selectedTopic =
     matchingTopics.find(
@@ -154,61 +150,87 @@ const matchingTopics = searchNoteTopics(searchQuery)
       .filter(Boolean)
     : []
 
-  const visibleChapters = noteChapters
-    .map((chapter) => ({
-      ...chapter,
-      matchingTopics: matchingTopics.filter(
-        (topic) => topic.chapterSlug === chapter.slug
-      ),
-    }))
-    .filter((chapter) =>
-      searchQuery.trim()
-        ? chapter.matchingTopics.length > 0
-        : true
-    )
+  const visibleChapters = noteChapters.map((chapter) => ({
+    ...chapter,
+    matchingTopics: matchingTopics.filter((topic) => topic.chapterSlug === chapter.slug),
+  }))
 
-  function toggleChapter(chapterSlug) {
-    setExpandedChapters((previous) => {
-      const next = new Set(previous)
+  const activeChapter =
+    visibleChapters.find((chapter) => chapter.slug === selectedTopic?.chapterSlug)
+    ?? visibleChapters[0]
+    ?? null
+  const activeChapterTopics = activeChapter?.matchingTopics ?? []
+  const selectedTopicIndex = matchingTopics.findIndex(
+    (topic) => topic.slug === selectedTopic?.slug
+  )
+  const previousTopic = selectedTopicIndex > 0
+    ? matchingTopics[selectedTopicIndex - 1]
+    : null
+  const nextTopic = selectedTopicIndex >= 0 && selectedTopicIndex < matchingTopics.length - 1
+    ? matchingTopics[selectedTopicIndex + 1]
+    : null
 
-      if (next.has(chapterSlug)) {
-        next.delete(chapterSlug)
-      } else {
-        next.add(chapterSlug)
-      }
-
-      return next
-    })
-  }
-
-  function selectTopic(topic) {
+  const selectTopic = useCallback((topic) => {
+    if (!topic) return
     setSelectedTopicSlug(topic.slug)
     onSelectedTopicChange?.(topic.slug)
+  }, [onSelectedTopicChange])
 
-    setExpandedChapters((previous) => {
-      const next = new Set(previous)
-      next.add(topic.chapterSlug)
-      return next
+  function handleChapterChange(chapterSlug) {
+    const chapter = visibleChapters.find((item) => item.slug === chapterSlug)
+    const firstTopic = chapter?.matchingTopics[0]
+    if (firstTopic) selectTopic(firstTopic)
+  }
+
+  function handleTopicChange(topicSlug) {
+    const topic = allTopics.find((item) => item.slug === topicSlug)
+    if (topic) selectTopic(topic)
+  }
+
+
+
+  function navigateTopic(offset) {
+    const destination = matchingTopics[selectedTopicIndex + offset]
+    if (!destination) return
+
+    selectTopic(destination)
+    window.requestAnimationFrame(() => {
+      document.querySelector('.notes-topic-header')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      })
     })
   }
 
-  function handleSearchQueryChange(nextQuery) {
-    setSearchQuery(nextQuery)
+  useEffect(() => {
+    function handleTopicArrowKeys(event) {
+      if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
 
-    const nextMatchingTopics = searchNoteTopics(nextQuery)
+      const target = event.target
+      const isTextEntry = target instanceof HTMLElement && (
+        target.isContentEditable ||
+        target.matches('input, textarea, select, [contenteditable="true"], [role="textbox"], .cm-content, .cm-line')
+      )
+      if (isTextEntry || !document.querySelector('.notes-page')) return
 
-    const currentSelectionStillMatches = nextMatchingTopics.some(
-      (topic) => topic.slug === selectedTopicSlug
-    )
+      const offset = event.key === 'ArrowLeft' ? -1 : 1
+      const destination = matchingTopics[selectedTopicIndex + offset]
+      if (!destination) return
 
-    if (currentSelectionStillMatches) return
-
-    const firstMatchingTopic = nextMatchingTopics[0]
-
-    if (firstMatchingTopic) {
-      selectTopic(firstMatchingTopic)
+      event.preventDefault()
+      selectTopic(destination)
+      window.requestAnimationFrame(() => {
+        document.querySelector('.notes-topic-header')?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        })
+      })
     }
-  }
+
+    window.addEventListener('keydown', handleTopicArrowKeys)
+    return () => window.removeEventListener('keydown', handleTopicArrowKeys)
+  }, [matchingTopics, selectedTopicIndex, selectTopic])
 
   return (
     <section className="notes-page">
@@ -228,96 +250,50 @@ const matchingTopics = searchNoteTopics(searchQuery)
       </header>
 
       <div className="notes-curriculum-layout">
-        <aside
-          className="notes-chapter-panel"
-          aria-label="SQL Notes chapters"
-        >
-          <div className="notes-search">
-            <label htmlFor="notes-topic-search">
-              Search topics
-            </label>
-
-            <input
-              id="notes-topic-search"
-              type="search"
-              placeholder="Search SQL topics..."
-              value={searchQuery}
-              onChange={(event) => handleSearchQueryChange(event.target.value)}
-            />
-
-            <span>
-              {matchingTopics.length} of {allTopics.length} topics
-            </span>
-          </div>
-
-          <div className="notes-chapter-list">
-            {visibleChapters.map((chapter) => {
-              const isExpanded = searchQuery.trim()
-                ? true
-                : expandedChapters.has(chapter.slug)
-
-              const selectedInChapter =
-                selectedTopic?.chapterSlug === chapter.slug
-
-              return (
-                <section
-                  key={chapter.slug}
-                  className={`notes-chapter ${selectedInChapter ? 'has-selection' : ''
-                    }`}
+        <aside className="notes-curriculum-nav" aria-label="SQL Notes navigation">
+          <ClickSpark
+            className="notes-click-spark notes-curriculum-spark"
+            sparkColor={['#5DFDCB', '#7CC6FE', '#F4D35E']}
+            sparkSize={8}
+            sparkRadius={22}
+            sparkCount={6}
+            duration={420}
+            glow={0.12}
+          >
+            <div className="notes-nav-selects">
+              <label className="notes-nav-select-field">
+                <span className="sr-only">Chapter</span>
+                <select
+                  aria-label="Choose SQL chapter"
+                  value={activeChapter?.slug ?? ''}
+                  onChange={(event) => handleChapterChange(event.target.value)}
+                  disabled={!activeChapter}
                 >
-                  <button
-                    type="button"
-                    className="notes-chapter-toggle"
-                    onClick={() => toggleChapter(chapter.slug)}
-                    aria-expanded={isExpanded}
-                    aria-controls={`notes-topics-${chapter.slug}`}
-                  >
-                    <span className="notes-chapter-title">
-                      {String(chapter.number).padStart(2, '0')}
-                      {' · '}
-                      {chapter.title}
-                    </span>
+                  {visibleChapters.map((chapter) => (
+                    <option key={chapter.slug} value={chapter.slug}>
+                      {String(chapter.number).padStart(2, '0')} · {chapter.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-                    <span className="notes-chapter-count">
-                      {chapter.topics.length}
-                    </span>
-                  </button>
-
-                  {isExpanded && (
-                    <div
-                      id={`notes-topics-${chapter.slug}`}
-                      className="notes-chapter-topics"
-                    >
-                      {chapter.matchingTopics.map((topic) => (
-                        <button
-                          key={topic.slug}
-                          type="button"
-                          className={`notes-topic-link ${selectedTopic?.slug === topic.slug
-                            ? 'active'
-                            : ''
-                            }`}
-                          onClick={() => selectTopic(topic)}
-                          aria-current={
-                            selectedTopic?.slug === topic.slug
-                              ? 'page'
-                              : undefined
-                          }
-                        >
-                          <span>{topic.title}</span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </section>
-              )
-            })}
-
-            {matchingTopics.length === 0 && (
-              <p className="notes-no-results">
-                No matching topics. Try another search.
-              </p>
-            )}
-          </div>
+              <label className="notes-nav-select-field notes-nav-select-field--topic">
+                <span className="sr-only">Topic</span>
+                <select
+                  aria-label="Choose SQL topic"
+                  value={selectedTopic?.slug ?? ''}
+                  onChange={(event) => handleTopicChange(event.target.value)}
+                  disabled={activeChapterTopics.length === 0}
+                >
+                  {activeChapterTopics.map((topic) => (
+                    <option key={topic.slug} value={topic.slug}>
+                      {topic.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </ClickSpark>
         </aside>
 
         <main className="notes-topic-panel" tabIndex={0} aria-label="SQL notes reading area">
@@ -345,13 +321,6 @@ const matchingTopics = searchNoteTopics(searchQuery)
                     }
                   </span>
                 </div>
-
-                {speechText && (
-                  <NotesReader
-                    key={selectedTopic.slug}
-                    text={speechText}
-                  />
-                )}
               </header>
 
               <div className="notes-topic-body">
@@ -452,6 +421,49 @@ const matchingTopics = searchNoteTopics(searchQuery)
           )}
         </main>
       </div>
+
+      {selectedTopic && matchingTopics.length > 0 && (
+        <div className="notes-floating-topic-controls" aria-label="Topic navigation">
+        <ClickSpark
+          className="notes-click-spark notes-click-spark--steps"
+          sparkColor={['#5DFDCB', '#7CC6FE', '#F4D35E']}
+          sparkSize={7}
+          sparkRadius={18}
+          sparkCount={6}
+          duration={360}
+          glow={0.12}
+        >
+          <div className="notes-topic-step-controls">
+            <button
+              type="button"
+              className="notes-topic-step-button"
+              onClick={() => navigateTopic(-1)}
+              disabled={!previousTopic}
+              aria-label="Previous topic"
+              title="Previous topic"
+            >
+              <ArrowLeft size={15} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="notes-topic-step-button"
+              onClick={() => navigateTopic(1)}
+              disabled={!nextTopic}
+              aria-label="Next topic"
+              title="Next topic"
+            >
+              <ArrowRight size={15} aria-hidden="true" />
+            </button>
+          </div>
+        </ClickSpark>
+      </div>
+      )}
+
+      {selectedTopic && speechText && (
+        <div className="notes-global-reader">
+          <NotesReader key={selectedTopic.slug} text={speechText} />
+        </div>
+      )}
     </section>
   )
 }

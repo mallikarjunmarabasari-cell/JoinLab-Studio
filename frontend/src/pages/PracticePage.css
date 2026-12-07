@@ -106,7 +106,7 @@
 .practice-primary-button {
   background: var(--color-accent);
   border-color: var(--color-accent);
-  color: #082f49;
+  color: var(--color-accent-contrast, #082f49);
 }
 
 .practice-secondary-button {

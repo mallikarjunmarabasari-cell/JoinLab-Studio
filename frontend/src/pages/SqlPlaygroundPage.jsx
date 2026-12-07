@@ -587,7 +587,7 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
               <div className="sql-editor-container">
                 <CodeMirror
                   value={sql}
-                  height="180px"
+                  height="125px"
                   theme={theme === 'light' ? 'light' : 'dark'}
                   extensions={[
                     sqlLanguage({ dialect: PostgreSQL })
@@ -619,9 +619,13 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
                 </button>
               </div>
               {/* Saved SQL Scripts */}
-              <section className="saved-scripts-section">
+              <details className="saved-scripts-section">
+                <summary className="saved-scripts-summary">
+                  <span>Saved SQL Scripts</span>
+                  <small>{savedScripts.length} saved</small>
+                </summary>
                 <div className="saved-scripts-header">
-                  <h4>Saved SQL Scripts</h4>
+
 
                   <button
                     type="button"
@@ -732,7 +736,7 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
                     </p>
                   )}
                 </div>
-              </section>
+              </details>
             </section>
 
             {/* Query results */}

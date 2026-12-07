@@ -4,6 +4,15 @@ import { searchNoteTopics } from '../content/notes/index.js'
 
 import './GlobalSearch.css'
 
+import {
+  BookOpen,
+  FileText,
+  Info,
+  ListChecks,
+  Search,
+  Terminal,
+} from 'lucide-react'
+
 const destinations = [
   {
     id: 'playground',
@@ -11,7 +20,7 @@ const destinations = [
     title: 'SQL Playground',
     description: 'Write and execute PostgreSQL queries',
     keywords: 'sql editor database query playground',
-    icon: 'fa-terminal',
+    icon: <Terminal size={17} />,
   },
   {
     id: 'notes',
@@ -19,7 +28,7 @@ const destinations = [
     title: 'Notes',
     description: 'Browse the SQL learning library',
     keywords: 'notes learning concepts chapters reference',
-    icon: 'fa-book-open',
+    icon: <BookOpen size={17} />,
   },
   {
     id: 'practice',
@@ -27,7 +36,7 @@ const destinations = [
     title: 'Practice',
     description: 'Solve SQL exercises using datasets',
     keywords: 'practice exercises datasets questions',
-    icon: 'fa-list-check',
+    icon: <ListChecks size={17} />,
   },
   {
     id: 'about',
@@ -35,7 +44,7 @@ const destinations = [
     title: 'About SQLDesk',
     description: 'Purpose and application features',
     keywords: 'about purpose information sqldesk',
-    icon: 'fa-circle-info',
+    icon: <Info size={17} />,
   },
 ]
 
@@ -67,13 +76,13 @@ function GlobalSearch({
 
     const noteResults = normalized
       ? searchNoteTopics(query).slice(0, 8).map((topic) => ({
-          resultId: `topic-${topic.slug}`,
-          id: topic.slug,
-          type: 'topic',
-          title: topic.title,
-          description: topic.chapterLabel,
-          icon: 'fa-file-lines',
-        }))
+        resultId: `topic-${topic.slug}`,
+        id: topic.slug,
+        type: 'topic',
+        title: topic.title,
+        description: topic.chapterLabel,
+        icon: <FileText size={17} />,
+      }))
       : []
 
     return [...pageResults, ...noteResults]
@@ -155,7 +164,7 @@ function GlobalSearch({
         aria-label="Search SQLDesk"
       >
         <div className="global-search-input-row">
-          <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+          <Search size={18} aria-hidden="true" />
 
           <input
             ref={inputRef}
@@ -196,15 +205,14 @@ function GlobalSearch({
               type="button"
               role="option"
               aria-selected={activeIndex === index}
-              className={`global-search-result ${
-                activeIndex === index ? 'active' : ''
-              }`}
+              className={`global-search-result ${activeIndex === index ? 'active' : ''
+                }`}
               key={result.resultId}
               onMouseEnter={() => setActiveIndex(index)}
               onClick={() => selectResult(result)}
             >
               <span className="global-search-result-icon">
-                <i className={`fa-solid ${result.icon}`} aria-hidden="true" />
+                {result.icon}
               </span>
 
               <span className="global-search-result-copy">

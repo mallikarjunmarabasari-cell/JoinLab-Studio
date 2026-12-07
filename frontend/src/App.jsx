@@ -1,4 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
+import { Cardio } from 'ldrs/react'
+import 'ldrs/react/Cardio.css'
 
 import AppLayout from './components/AppLayout.jsx'
 import SqlPlaygroundPage from './pages/SqlPlaygroundPage.jsx'
@@ -269,14 +271,40 @@ function App() {
       ? verification
       : null
 
-  // Supabase is still restoring the persisted session.
-  if (!isAuthReady) {
+  const loaderRequestKey = requestKey ?? 'session-restore'
+  const [minimumLoaderKey, setMinimumLoaderKey] = useState(null)
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setMinimumLoaderKey(loaderRequestKey)
+    }, 2000)
+
+    return () => window.clearTimeout(timer)
+  }, [loaderRequestKey])
+
+  const minimumLoaderDurationElapsed = minimumLoaderKey === loaderRequestKey
+  const isSessionStartupPending = !isAuthReady || (
+    Boolean(session) &&
+    currentVerification?.status !== 'verified' &&
+    currentVerification?.status !== 'error'
+  )
+
+  // Keep the LDRS loader visible for at least two seconds during startup and verification.
+  if (!minimumLoaderDurationElapsed || isSessionStartupPending) {
+    const loadingMessage = !isAuthReady
+      ? 'Restoring your session...'
+      : !session
+        ? 'Preparing your workspace...'
+        : 'Verifying your account...'
+
     return (
       <main className="app-state-page">
         <section className="app-state-card">
-          <div className="app-state-spinner" />
+          <div className="app-state-spinner" role="status" aria-label="Loading SQLDesk">
+            <Cardio size="73" stroke="5" speed="2" color="#00FFEE" />
+          </div>
           <h1>SQLDesk</h1>
-          <p>Restoring your session...</p>
+          <p>{loadingMessage}</p>
         </section>
       </main>
     )
@@ -325,19 +353,6 @@ function App() {
               Sign out
             </button>
           </div>
-        </section>
-      </main>
-    )
-  }
-
-  // A session exists, but FastAPI has not verified it yet.
-  if (currentVerification?.status !== 'verified') {
-    return (
-      <main className="app-state-page">
-        <section className="app-state-card">
-          <div className="app-state-spinner" />
-          <h1>Verifying your account</h1>
-          <p>Connecting your authenticated session to SQLDesk API...</p>
         </section>
       </main>
     )
