@@ -122,6 +122,23 @@ function formatNumber(value) {
     })
 }
 
+function formatMilliseconds(value) {
+    return typeof value === 'number'
+        ? `${formatNumber(value)} ms`
+        : '—'
+}
+
+function getTotalActualRows(node) {
+    const rows = node['Actual Rows']
+    const loops = node['Actual Loops']
+
+    if (typeof rows !== 'number' || typeof loops !== 'number') {
+        return null
+    }
+
+    return rows * loops
+}
+
 function getNodeUsage(node) {
     const children = Array.isArray(node.Plans) ? node.Plans : []
     const childTypes = children.map(
@@ -162,6 +179,7 @@ function PlanTreeNode({
     path,
     selectedPath,
     onSelect,
+    isAnalyzed = false,
     depth = 0,
 }) {
     const children = Array.isArray(node.Plans) ? node.Plans : []
@@ -224,6 +242,11 @@ function PlanTreeNode({
                     <span className="query-plan-node-rows">
                         {formatNumber(node['Plan Rows'])} rows
                     </span>
+                    {isAnalyzed && typeof node['Actual Rows'] === 'number' && (
+                        <span className="query-plan-node-actual">
+                            Actual {formatNumber(node['Actual Rows'])}/loop
+                        </span>
+                    )}
                 </button>
             </div>
 
@@ -236,6 +259,7 @@ function PlanTreeNode({
                             path={[...path, index]}
                             selectedPath={selectedPath}
                             onSelect={onSelect}
+                            isAnalyzed={isAnalyzed}
                             depth={depth + 1}
                         />
                     ))}
@@ -245,7 +269,7 @@ function PlanTreeNode({
     )
 }
 
-function QueryPlanInspector({ node }) {
+function QueryPlanInspector({ node, mode }) {
     const details = DETAIL_FIELDS.filter(
         (field) => node[field] !== undefined && node[field] !== null
     )
@@ -289,7 +313,47 @@ function QueryPlanInspector({ node }) {
                         {node['Plan Width'] !== undefined ? ' bytes' : ''}
                     </strong>
                 </div>
+                {mode === 'analyze' && (
+                    <>
+                        <div>
+                            <span>Actual rows / loop</span>
+                            <strong>{formatNumber(node['Actual Rows'])}</strong>
+                        </div>
+
+                        <div>
+                            <span>Actual loops</span>
+                            <strong>{formatNumber(node['Actual Loops'])}</strong>
+                        </div>
+
+                        <div>
+                            <span>Total actual rows</span>
+                            <strong>{formatNumber(getTotalActualRows(node))}</strong>
+                        </div>
+
+                        <div>
+                            <span>Actual startup / loop</span>
+                            <strong>
+                                {formatMilliseconds(node['Actual Startup Time'])}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Actual total / loop</span>
+                            <strong>
+                                {formatMilliseconds(node['Actual Total Time'])}
+                            </strong>
+                        </div>
+                    </>
+                )}
             </div>
+
+            {mode === 'analyze' && (
+                <p className="query-plan-actual-note">
+                    Actual rows and node timings are per-loop averages. Total actual
+                    rows multiplies the average row count by the number of loops.
+                    Actual timings are measured in milliseconds.
+                </p>
+            )}
 
             <details className="query-plan-metric-guide">
                 <summary>How to read these estimates</summary>
@@ -347,7 +411,11 @@ function QueryPlanInspector({ node }) {
     )
 }
 
-export default function QueryPlanPanel({ plan }) {
+export default function QueryPlanPanel({
+    plan,
+    mode = 'estimate',
+    summary = null,
+}) {
     const [selectedPath, setSelectedPath] = useState([])
 
     const selectedNode = findNodeAtPath(plan, selectedPath)
@@ -365,17 +433,44 @@ export default function QueryPlanPanel({ plan }) {
             <div className="query-plan-heading">
                 <div>
                     <span className="query-plan-eyebrow">
-                        POSTGRESQL EXECUTION
+                        {mode === 'analyze'
+                            ? 'ACTUAL EXECUTION'
+                            : 'POSTGRESQL EXECUTION'}
                     </span>
-                    <h3>Execution Plan</h3>
+
+                    <h3>
+                        {mode === 'analyze'
+                            ? 'Analyzed Execution Plan'
+                            : 'Execution Plan'}
+                    </h3>
+
                     <p>
-                        Select an operation to inspect its estimated metrics and
-                        properties.
+                        {mode === 'analyze'
+                            ? 'Compare planner estimates with actual execution measurements.'
+                            : 'Select an operation to inspect its estimated metrics and properties.'}
                     </p>
                 </div>
 
                 <Network size={21} aria-hidden="true" />
             </div>
+
+            {mode === 'analyze' && (
+                <div className="query-plan-summary">
+                    <div className="query-plan-summary-item">
+                        <span>Planning Time</span>
+                        <strong>
+                            {formatMilliseconds(summary?.planningTimeMs)}
+                        </strong>
+                    </div>
+
+                    <div className="query-plan-summary-item">
+                        <span>Execution Time</span>
+                        <strong>
+                            {formatMilliseconds(summary?.executionTimeMs)}
+                        </strong>
+                    </div>
+                </div>
+            )}
 
             <div className="query-plan-layout">
                 <section className="query-plan-tree-panel">
@@ -387,11 +482,15 @@ export default function QueryPlanPanel({ plan }) {
                             path={[]}
                             selectedPath={selectedPath}
                             onSelect={setSelectedPath}
+                            isAnalyzed={mode === 'analyze'}
                         />
                     </div>
                 </section>
 
-                <QueryPlanInspector node={selectedNode} />
+                <QueryPlanInspector
+                    node={selectedNode}
+                    mode={mode}
+                />
             </div>
         </div>
     )

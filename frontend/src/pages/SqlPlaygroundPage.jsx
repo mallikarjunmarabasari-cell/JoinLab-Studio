@@ -1,8 +1,6 @@
 // Import React state and the database service
 import { useEffect, useState } from 'react'
 
-import { explainQuery } from '../lib/queryPlanService.js'
-
 import QueryPlanPanel from '../components/query-plan/QueryPlanPanel.jsx'
 
 // import { executeQuery } from '../lib/pglite.js'
@@ -14,6 +12,8 @@ import CodeMirror from '@uiw/react-codemirror'
 import { sql as sqlLanguage, PostgreSQL } from '@codemirror/lang-sql'
 
 import { loadEmployeePracticeDataset } from '../lib/datasetService.js'
+
+import { explainQuery, analyzeQuery } from '../lib/queryPlanService.js'
 
 import {
   getDatabaseTables,
@@ -119,6 +119,9 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
 
   const [activeOutputTab, setActiveOutputTab] = useState('results')
 
+  const [isAnalyzing, setIsAnalyzing] = useState(false)
+  const [queryPlanMode, setQueryPlanMode] = useState('estimate')
+
   const [executionDuration, setExecutionDuration] = useState(null)
   const [executionPhase, setExecutionPhase] = useState('idle')
 
@@ -186,6 +189,7 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
     setIsExplaining(true)
     setQueryPlan(null)
     setQueryPlanError('')
+    setQueryPlanMode('estimate')
 
     try {
       const result = await explainQuery(user.id, sql)
@@ -200,6 +204,29 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
       )
     } finally {
       setIsExplaining(false)
+    }
+  }
+
+  async function handleAnalyzeQuery() {
+    setActiveOutputTab('plan')
+    setIsAnalyzing(true)
+    setQueryPlan(null)
+    setQueryPlanError('')
+    setQueryPlanMode('analyze')
+
+    try {
+      const result = await analyzeQuery(user.id, sql)
+
+      setQueryPlan({
+        ...result,
+        sourceSql: sql,
+      })
+    } catch (error) {
+      setQueryPlanError(
+        error instanceof Error ? error.message : String(error)
+      )
+    } finally {
+      setIsAnalyzing(false)
     }
   }
   // Run SQL against PGlite
@@ -628,6 +655,7 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
                 setSql(value)
                 setQueryPlan(null)
                 setQueryPlanError('')
+                setQueryPlanMode('estimate')
                 setActiveOutputTab('results')
               }}
               basicSetup
@@ -636,33 +664,57 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
 
           <div className="editor-toolbar">
             <span>
-              {executionPhase === 'initializing' && 'Initializing PostgreSQL...'}
-              {executionPhase === 'executing' && 'Executing SQL...'}
-              {executionPhase === 'idle' && (
-                queryError
-                  ? 'Execution failed'
-                  : queryResult
-                    ? 'Execution completed'
-                    : 'Ready to execute'
-              )}
+              {isAnalyzing
+                ? 'Analyzing on temporary database clone...'
+                : isExplaining
+                  ? 'Generating estimated plan...'
+                  : executionPhase === 'initializing'
+                    ? 'Initializing PostgreSQL...'
+                    : executionPhase === 'executing'
+                      ? 'Executing SQL...'
+                      : queryError
+                        ? 'Execution failed'
+                        : queryResult
+                          ? 'Execution completed'
+                          : 'Ready to execute'}
             </span>
 
             <button
               type="button"
               onClick={handleExplainPlan}
-              disabled={isRunning || isExplaining || !sql.trim()}
+              disabled={
+                isRunning || isExplaining || isAnalyzing || !sql.trim()
+              }
             >
               {isExplaining ? 'Explaining...' : 'Explain Plan'}
             </button>
 
             <button
               type="button"
+              onClick={handleAnalyzeQuery}
+              disabled={
+                isRunning || isExplaining || isAnalyzing || !sql.trim()
+              }
+            >
+              {isAnalyzing ? 'Analyzing...' : 'Analyze Query'}
+            </button>
+
+            <button
+              type="button"
               onClick={handleRunQuery}
-              disabled={isRunning || !sql.trim()}
+              disabled={
+                isRunning || isExplaining || isAnalyzing || !sql.trim()
+              }
             >
               {isRunning ? 'Running...' : 'Run Query'}
             </button>
           </div>
+
+          <p className="query-analysis-notice" role="note">
+            Analyze Query executes SQL on a temporary database clone inside a
+            read-only transaction. Avoid functions or extensions with external
+            side effects. Large queries can consume CPU and memory.
+          </p>
 
 
           {/* Saved SQL Scripts */}
@@ -696,6 +748,7 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
                   setSql(value)
                   setQueryPlan(null)
                   setQueryPlanError('')
+                  setQueryPlanMode('estimate')
                   setActiveOutputTab('results')
                 }}
                 placeholder="e.g. Employee salary analysis"
@@ -896,12 +949,17 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
                 </p>
               ) : queryPlan ? (
                 <QueryPlanPanel
-                  key={queryPlan.sourceSql}
+                  key={`${queryPlan.sourceSql}-${queryPlanMode}`}
                   plan={queryPlan.plan}
+                  mode={queryPlanMode}
+                  summary={queryPlan.summary}
                 />
               ) : (
                 <p className="empty-state">
-                  Click Explain Plan to inspect the PostgreSQL execution strategy.
+                  Click Explain Plan to inspect estimates, or Analyze Query to inspect
+                  actual execution metrics.
+                  EXPLAIN ANALYZE adds measurement overhead, so these timings are not
+                  identical to normal application response times.
                 </p>
               )}
             </div>
