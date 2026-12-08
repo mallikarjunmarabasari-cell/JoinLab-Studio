@@ -1,5 +1,10 @@
 // Import React state and the database service
 import { useEffect, useState } from 'react'
+
+import { explainQuery } from '../lib/queryPlanService.js'
+
+import QueryPlanPanel from '../components/query-plan/QueryPlanPanel.jsx'
+
 // import { executeQuery } from '../lib/pglite.js'
 import { executeQuery, getDatabase } from '../lib/pglite.js'
 import '../components/SqlPlayground.css'
@@ -108,6 +113,12 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
   const [queryError, setQueryError] = useState('')
   const [isRunning, setIsRunning] = useState(false)
 
+  const [queryPlan, setQueryPlan] = useState(null)
+  const [queryPlanError, setQueryPlanError] = useState('')
+  const [isExplaining, setIsExplaining] = useState(false)
+
+  const [activeOutputTab, setActiveOutputTab] = useState('results')
+
   const [executionDuration, setExecutionDuration] = useState(null)
   const [executionPhase, setExecutionPhase] = useState('idle')
 
@@ -170,6 +181,27 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
       isActive = false
     }
   }, [user.id])
+  async function handleExplainPlan() {
+    setActiveOutputTab('plan')
+    setIsExplaining(true)
+    setQueryPlan(null)
+    setQueryPlanError('')
+
+    try {
+      const result = await explainQuery(user.id, sql)
+
+      setQueryPlan({
+        ...result,
+        sourceSql: sql,
+      })
+    } catch (error) {
+      setQueryPlanError(
+        error instanceof Error ? error.message : String(error)
+      )
+    } finally {
+      setIsExplaining(false)
+    }
+  }
   // Run SQL against PGlite
   async function handleRunQuery() {
     setIsRunning(true)
@@ -417,334 +449,387 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
 
   return (
     <>
-        {/* Main workspace */}
-          <section className="page-heading">
-            <div>
-              <p className="eyebrow">SQL WORKSPACE</p>
-              <h2>SQL Playground</h2>
-              <p>
-                Explore datasets, write queries and inspect results.
-              </p>
-            </div>
-          </section>
+      {/* Main workspace */}
+      <section className="page-heading">
+        <div>
+          <p className="eyebrow">SQL WORKSPACE</p>
+          <h2>SQL Playground</h2>
+          <p>
+            Explore datasets, write queries and inspect results.
+          </p>
+        </div>
+      </section>
 
-          <section className="workbench">
+      <section className="workbench">
 
-            {/* Database explorer */}
-            <section className="panel schema-panel">
-              <div className="panel-heading">
-                <h3>Database Explorer</h3>
-              </div>
+        {/* Database explorer */}
+        <section className="panel schema-panel">
+          <div className="panel-heading">
+            <h3>Database Explorer</h3>
+          </div>
+          <button
+            type="button"
+            className="dataset-load-button"
+            onClick={handleLoadEmployeeDataset}
+            disabled={isLoadingDataset}
+          >
+            {isLoadingDataset
+              ? 'Loading dataset...'
+              : 'Load Employee Practice Dataset'}
+          </button>
+
+          <div className="database-tables">
+            <div className="panel-heading">
+              <h4>Tables</h4>
+
               <button
                 type="button"
-                className="dataset-load-button"
-                onClick={handleLoadEmployeeDataset}
-                disabled={isLoadingDataset}
+                onClick={handleRefreshTables}
+                disabled={isRefreshingTables}
               >
-                {isLoadingDataset
-                  ? 'Loading dataset...'
-                  : 'Load Employee Practice Dataset'}
+                {isRefreshingTables ? 'Refreshing...' : 'Refresh'}
               </button>
+            </div>
 
-              <div className="database-tables">
-                <div className="panel-heading">
-                  <h4>Tables</h4>
-
-                  <button
-                    type="button"
-                    onClick={handleRefreshTables}
-                    disabled={isRefreshingTables}
-                  >
-                    {isRefreshingTables ? 'Refreshing...' : 'Refresh'}
-                  </button>
-                </div>
-
-                {schemaError && (
-                  <p className="query-error" role="alert">
-                    {schemaError}
-                  </p>
-                )}
-
-                {tables.length > 0 ? (
-                  <ul className="database-table-list">
-                    {tables.map((tableName) => (
-                      <li key={tableName}>
-                        <button
-                          type="button"
-                          className={`table-select-button ${selectedTable === tableName ? 'active' : ''
-                            }`}
-                          onClick={() => handleSelectTable(tableName)}
-                        >
-                          <span aria-hidden="true">▤</span>
-                          {tableName}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="empty-state">
-                    No tables found. Load a dataset first.
-                  </p>
-                )}
-                {selectedTable && (
-                  <>
-                    {/* Table columns */}
-                    <section className="table-structure">
-                      <h4>{selectedTable} — Columns</h4>
-
-                      {isLoadingColumns ? (
-                        <p>Loading columns...</p>
-                      ) : columnError ? (
-                        <p className="query-error" role="alert">
-                          {columnError}
-                        </p>
-                      ) : columns.length > 0 ? (
-                        <div className="results-table-wrapper">
-                          <table className="query-results-table">
-                            <thead>
-                              <tr>
-                                <th>Column</th>
-                                <th>Data type</th>
-                                <th>Nullable</th>
-                              </tr>
-                            </thead>
-
-                            <tbody>
-                              {columns.map((column) => (
-                                <tr key={column.column_name}>
-                                  <td>{column.column_name}</td>
-                                  <td>{formatColumnType(column)}</td>
-                                  <td>
-                                    {column.is_nullable === 'YES' ? 'Yes' : 'No'}
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      ) : (
-                        <p>No column information available.</p>
-                      )}
-                    </section>
-
-                    {/* Table constraints */}
-                    <section className="table-constraints">
-                      <h4>Constraints</h4>
-
-                      {constraints.length > 0 ? (
-                        <ul>
-                          {constraints.map((constraint) => (
-                            <li key={constraint.constraint_name}>
-                              <strong>{constraint.constraint_type}</strong>
-
-                              <span>{constraint.constraint_name}</span>
-
-                              {constraint.columns?.length > 0 && (
-                                <p>
-                                  Columns: {constraint.columns.join(', ')}
-                                </p>
-                              )}
-
-                              {constraint.constraint_type === 'FOREIGN KEY' &&
-                                constraint.referenced_columns?.length > 0 && (
-                                  <p>
-                                    References: {constraint.referenced_columns.join(', ')}
-                                  </p>
-                                )}
-
-                              {constraint.check_clause && (
-                                <p>Check: {constraint.check_clause}</p>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p>No constraints found.</p>
-                      )}
-                    </section>
-                  </>
-                )}
-              </div>
-
-              {datasetMessage && (
-                <p className="dataset-message" role="status">
-                  {datasetMessage}
-                </p>
-              )}
-
-              <p className="empty-state">
-                Select a dataset to explore its tables.
+            {schemaError && (
+              <p className="query-error" role="alert">
+                {schemaError}
               </p>
-            </section>
+            )}
 
-            {/* SQL editor */}
-            <section className="panel editor-panel">
-              <div className="panel-heading">
-                <h3>Query Editor</h3>
-                <span>PostgreSQL</span>
-              </div>
+            {tables.length > 0 ? (
+              <ul className="database-table-list">
+                {tables.map((tableName) => (
+                  <li key={tableName}>
+                    <button
+                      type="button"
+                      className={`table-select-button ${selectedTable === tableName ? 'active' : ''
+                        }`}
+                      onClick={() => handleSelectTable(tableName)}
+                    >
+                      <span aria-hidden="true">▤</span>
+                      {tableName}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="empty-state">
+                No tables found. Load a dataset first.
+              </p>
+            )}
+            {selectedTable && (
+              <>
+                {/* Table columns */}
+                <section className="table-structure">
+                  <h4>{selectedTable} — Columns</h4>
 
-              <div className="sql-editor-container">
-                <CodeMirror
-                  value={sql}
-                  height="125px"
-                  theme={theme === 'light' ? 'light' : 'dark'}
-                  extensions={[
-                    sqlLanguage({ dialect: PostgreSQL })
-                  ]}
-                  onChange={(value) => setSql(value)}
-                  basicSetup
-                />
-              </div>
+                  {isLoadingColumns ? (
+                    <p>Loading columns...</p>
+                  ) : columnError ? (
+                    <p className="query-error" role="alert">
+                      {columnError}
+                    </p>
+                  ) : columns.length > 0 ? (
+                    <div className="results-table-wrapper">
+                      <table className="query-results-table">
+                        <thead>
+                          <tr>
+                            <th>Column</th>
+                            <th>Data type</th>
+                            <th>Nullable</th>
+                          </tr>
+                        </thead>
 
-              <div className="editor-toolbar">
-                <span>
-                  {executionPhase === 'initializing' && 'Initializing PostgreSQL...'}
-                  {executionPhase === 'executing' && 'Executing SQL...'}
-                  {executionPhase === 'idle' && (
-                    queryError
-                      ? 'Execution failed'
-                      : queryResult
-                        ? 'Execution completed'
-                        : 'Ready to execute'
+                        <tbody>
+                          {columns.map((column) => (
+                            <tr key={column.column_name}>
+                              <td>{column.column_name}</td>
+                              <td>{formatColumnType(column)}</td>
+                              <td>
+                                {column.is_nullable === 'YES' ? 'Yes' : 'No'}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <p>No column information available.</p>
                   )}
-                </span>
+                </section>
+
+                {/* Table constraints */}
+                <section className="table-constraints">
+                  <h4>Constraints</h4>
+
+                  {constraints.length > 0 ? (
+                    <ul>
+                      {constraints.map((constraint) => (
+                        <li key={constraint.constraint_name}>
+                          <strong>{constraint.constraint_type}</strong>
+
+                          <span>{constraint.constraint_name}</span>
+
+                          {constraint.columns?.length > 0 && (
+                            <p>
+                              Columns: {constraint.columns.join(', ')}
+                            </p>
+                          )}
+
+                          {constraint.constraint_type === 'FOREIGN KEY' &&
+                            constraint.referenced_columns?.length > 0 && (
+                              <p>
+                                References: {constraint.referenced_columns.join(', ')}
+                              </p>
+                            )}
+
+                          {constraint.check_clause && (
+                            <p>Check: {constraint.check_clause}</p>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p>No constraints found.</p>
+                  )}
+                </section>
+              </>
+            )}
+          </div>
+
+          {datasetMessage && (
+            <p className="dataset-message" role="status">
+              {datasetMessage}
+            </p>
+          )}
+
+          <p className="empty-state">
+            Select a dataset to explore its tables.
+          </p>
+        </section>
+
+        {/* SQL editor */}
+        <section className="panel editor-panel">
+          <div className="panel-heading">
+            <h3>Query Editor</h3>
+            <span>PostgreSQL</span>
+          </div>
+
+          <div className="sql-editor-container">
+            <CodeMirror
+              value={sql}
+              height="125px"
+              theme={theme === 'light' ? 'light' : 'dark'}
+              extensions={[
+                sqlLanguage({ dialect: PostgreSQL })
+              ]}
+              onChange={(value) => {
+                setSql(value)
+                setQueryPlan(null)
+                setQueryPlanError('')
+                setActiveOutputTab('results')
+              }}
+              basicSetup
+            />
+          </div>
+
+          <div className="editor-toolbar">
+            <span>
+              {executionPhase === 'initializing' && 'Initializing PostgreSQL...'}
+              {executionPhase === 'executing' && 'Executing SQL...'}
+              {executionPhase === 'idle' && (
+                queryError
+                  ? 'Execution failed'
+                  : queryResult
+                    ? 'Execution completed'
+                    : 'Ready to execute'
+              )}
+            </span>
+
+            <button
+              type="button"
+              onClick={handleExplainPlan}
+              disabled={isRunning || isExplaining || !sql.trim()}
+            >
+              {isExplaining ? 'Explaining...' : 'Explain Plan'}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleRunQuery}
+              disabled={isRunning || !sql.trim()}
+            >
+              {isRunning ? 'Running...' : 'Run Query'}
+            </button>
+          </div>
+
+
+          {/* Saved SQL Scripts */}
+          <details className="saved-scripts-section">
+            <summary className="saved-scripts-summary">
+              <span>Saved SQL Scripts</span>
+              <small>{savedScripts.length} saved</small>
+            </summary>
+            <div className="saved-scripts-header">
+
+
+              <button
+                type="button"
+                onClick={handleRefreshSavedScripts}
+                disabled={isLoadingScripts}
+              >
+                {isLoadingScripts ? 'Refreshing...' : 'Refresh'}
+              </button>
+            </div>
+
+            <div className="saved-script-form">
+              <label htmlFor="saved-script-name">
+                Script name
+              </label>
+
+              <input
+                id="saved-script-name"
+                type="text"
+                value={scriptName}
+                onChange={(value) => {
+                  setSql(value)
+                  setQueryPlan(null)
+                  setQueryPlanError('')
+                  setActiveOutputTab('results')
+                }}
+                placeholder="e.g. Employee salary analysis"
+                maxLength={100}
+                disabled={isSavingScript}
+              />
+
+              <div className="saved-script-actions">
+                <button
+                  type="button"
+                  onClick={handleSaveNewScript}
+                  disabled={isSavingScript || !scriptName.trim() || !sql.trim()}
+                >
+                  {isSavingScript ? 'Saving...' : 'Save as New'}
+                </button>
 
                 <button
                   type="button"
-                  onClick={handleRunQuery}
-                  disabled={isRunning || !sql.trim()}
+                  onClick={handleUpdateSavedScript}
+                  disabled={
+                    !selectedScriptId ||
+                    isSavingScript ||
+                    !scriptName.trim() ||
+                    !sql.trim()
+                  }
                 >
-                  {isRunning ? 'Running...' : 'Run Query'}
+                  Update Selected
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleStartNewScript}
+                  disabled={isSavingScript}
+                >
+                  New Script
                 </button>
               </div>
-              {/* Saved SQL Scripts */}
-              <details className="saved-scripts-section">
-                <summary className="saved-scripts-summary">
-                  <span>Saved SQL Scripts</span>
-                  <small>{savedScripts.length} saved</small>
-                </summary>
-                <div className="saved-scripts-header">
+            </div>
 
+            {scriptError && (
+              <p className="query-error" role="alert">
+                {scriptError}
+              </p>
+            )}
 
-                  <button
-                    type="button"
-                    onClick={handleRefreshSavedScripts}
-                    disabled={isLoadingScripts}
-                  >
-                    {isLoadingScripts ? 'Refreshing...' : 'Refresh'}
-                  </button>
-                </div>
+            {scriptMessage && (
+              <p className="dataset-message" role="status">
+                {scriptMessage}
+              </p>
+            )}
 
-                <div className="saved-script-form">
-                  <label htmlFor="saved-script-name">
-                    Script name
-                  </label>
+            <div className="saved-scripts-list">
+              {isLoadingScripts ? (
+                <p className="empty-state">Loading saved scripts...</p>
+              ) : savedScripts.length > 0 ? (
+                savedScripts.map((script) => (
+                  <div className="saved-script-item" key={script.id}>
+                    <div className="saved-script-details">
+                      <strong>{script.name}</strong>
+                      <span>
+                        Updated {new Date(script.updated_at).toLocaleString()}
+                      </span>
+                    </div>
 
-                  <input
-                    id="saved-script-name"
-                    type="text"
-                    value={scriptName}
-                    onChange={(event) => setScriptName(event.target.value)}
-                    placeholder="e.g. Employee salary analysis"
-                    maxLength={100}
-                    disabled={isSavingScript}
-                  />
+                    <div className="saved-script-item-actions">
+                      <button
+                        type="button"
+                        onClick={() => handleLoadSavedScript(script)}
+                        aria-pressed={selectedScriptId === script.id}
+                      >
+                        Load
+                      </button>
 
-                  <div className="saved-script-actions">
-                    <button
-                      type="button"
-                      onClick={handleSaveNewScript}
-                      disabled={isSavingScript || !scriptName.trim() || !sql.trim()}
-                    >
-                      {isSavingScript ? 'Saving...' : 'Save as New'}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleUpdateSavedScript}
-                      disabled={
-                        !selectedScriptId ||
-                        isSavingScript ||
-                        !scriptName.trim() ||
-                        !sql.trim()
-                      }
-                    >
-                      Update Selected
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleStartNewScript}
-                      disabled={isSavingScript}
-                    >
-                      New Script
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteSavedScript(script.id)}
+                        disabled={
+                          isDeletingScriptId !== null ||
+                          isSavingScript
+                        }
+                      >
+                        {isDeletingScriptId === script.id ? 'Deleting...' : 'Delete'}
+                      </button>
+                    </div>
                   </div>
-                </div>
+                ))
+              ) : (
+                <p className="empty-state">
+                  No saved scripts yet. Save your first SQL query above.
+                </p>
+              )}
+            </div>
+          </details>
+        </section>
 
-                {scriptError && (
-                  <p className="query-error" role="alert">
-                    {scriptError}
-                  </p>
-                )}
+        {/* Query results */}
+        {/* Query output workspace */}
+        <section className="panel results-panel">
+          <div className="query-output-tabs" role="tablist" aria-label="Query output">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeOutputTab === 'results'}
+              className={activeOutputTab === 'results' ? 'active' : ''}
+              onClick={() => setActiveOutputTab('results')}
+            >
+              Results
+            </button>
 
-                {scriptMessage && (
-                  <p className="dataset-message" role="status">
-                    {scriptMessage}
-                  </p>
-                )}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeOutputTab === 'plan'}
+              className={activeOutputTab === 'plan' ? 'active' : ''}
+              disabled={!queryPlan && !queryPlanError}
+              onClick={() => setActiveOutputTab('plan')}
+            >
+              Execution Plan
+            </button>
 
-                <div className="saved-scripts-list">
-                  {isLoadingScripts ? (
-                    <p className="empty-state">Loading saved scripts...</p>
-                  ) : savedScripts.length > 0 ? (
-                    savedScripts.map((script) => (
-                      <div className="saved-script-item" key={script.id}>
-                        <div className="saved-script-details">
-                          <strong>{script.name}</strong>
-                          <span>
-                            Updated {new Date(script.updated_at).toLocaleString()}
-                          </span>
-                        </div>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeOutputTab === 'json'}
+              className={activeOutputTab === 'json' ? 'active' : ''}
+              disabled={!queryPlan}
+              onClick={() => setActiveOutputTab('json')}
+            >
+              Raw JSON
+            </button>
+          </div>
 
-                        <div className="saved-script-item-actions">
-                          <button
-                            type="button"
-                            onClick={() => handleLoadSavedScript(script)}
-                            aria-pressed={selectedScriptId === script.id}
-                          >
-                            Load
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteSavedScript(script.id)}
-                            disabled={
-                              isDeletingScriptId !== null ||
-                              isSavingScript
-                            }
-                          >
-                            {isDeletingScriptId === script.id ? 'Deleting...' : 'Delete'}
-                          </button>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <p className="empty-state">
-                      No saved scripts yet. Save your first SQL query above.
-                    </p>
-                  )}
-                </div>
-              </details>
-            </section>
-
-            {/* Query results */}
-            <section className="panel results-panel">
-              <div className="panel-heading">
-                <h3>Query Results</h3>
-              </div>
-
+          {activeOutputTab === 'results' && (
+            <div className="query-output-content" role="tabpanel">
               {queryError && (
                 <p className="query-error" role="alert">
                   {queryError}
@@ -753,10 +838,10 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
 
               {queryResult && (
                 <div className="query-output">
-
                   <p className="query-status">
                     {formatQuerySummary(queryResult)}
                   </p>
+
                   {executionDuration !== null && (
                     <p className="query-duration">
                       Execution time: {formatDuration(executionDuration)}
@@ -766,7 +851,6 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
                   {queryResult.fields.length > 0 ? (
                     <div className="results-table-wrapper">
                       <table className="query-results-table">
-
                         <thead>
                           <tr>
                             {queryResult.fields.map((field, index) => (
@@ -788,15 +872,11 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
                             </tr>
                           ))}
                         </tbody>
-
                       </table>
                     </div>
                   ) : (
-                    <p>
-                      Query executed successfully. No rows returned.
-                    </p>
+                    <p>Query executed successfully. No rows returned.</p>
                   )}
-
                 </div>
               )}
 
@@ -805,11 +885,39 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
                   Your query results will appear here.
                 </p>
               )}
+            </div>
+          )}
 
-            </section>
+          {activeOutputTab === 'plan' && (
+            <div className="query-output-content" role="tabpanel">
+              {queryPlanError ? (
+                <p className="query-plan-error" role="alert">
+                  {queryPlanError}
+                </p>
+              ) : queryPlan ? (
+                <QueryPlanPanel
+                  key={queryPlan.sourceSql}
+                  plan={queryPlan.plan}
+                />
+              ) : (
+                <p className="empty-state">
+                  Click Explain Plan to inspect the PostgreSQL execution strategy.
+                </p>
+              )}
+            </div>
+          )}
 
-          </section>
-        </>
+          {activeOutputTab === 'json' && queryPlan && (
+            <div className="query-output-content" role="tabpanel">
+              <pre className="query-plan-json">
+                {JSON.stringify(queryPlan.raw, null, 2)}
+              </pre>
+            </div>
+          )}
+        </section>
+
+      </section>
+    </>
   )
 }
 export default SqlPlaygroundPage

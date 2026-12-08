@@ -1,0 +1,375 @@
+.query-plan-panel {
+    display: grid;
+    gap: 18px;
+    min-width: 0;
+    color: var(--color-text);
+}
+
+.query-plan-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.query-plan-heading h3 {
+    margin: 5px 0;
+    font-size: 19px;
+}
+
+.query-plan-heading p {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.query-plan-heading>svg {
+    color: var(--color-accent);
+}
+
+.query-plan-eyebrow {
+    color: var(--color-accent);
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: 1px;
+}
+
+.query-plan-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(250px, 0.9fr);
+    gap: 14px;
+    align-items: start;
+}
+
+.query-plan-tree-panel,
+.query-plan-inspector {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 9px;
+    background: var(--color-panel);
+}
+
+.query-plan-tree-panel>h4,
+.query-plan-properties>h4 {
+    margin: 0 0 13px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.query-plan-tree {
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.query-plan-tree-item {
+    min-width: 0;
+}
+
+.query-plan-tree-row {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+    min-width: 0;
+}
+
+.query-plan-tree-toggle {
+    display: grid;
+    flex: 0 0 23px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-muted);
+    cursor: pointer;
+}
+
+.query-plan-tree-toggle:disabled {
+    cursor: default;
+    opacity: 0.45;
+}
+
+.query-plan-tree-node {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px 9px;
+    min-width: 0;
+    padding: 9px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.query-plan-tree-node:hover {
+    border-color: var(--color-border);
+}
+
+.query-plan-tree-node.is-selected {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb,
+            var(--color-accent) 9%,
+            var(--color-surface));
+}
+
+.query-plan-node-name {
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.query-plan-node-relation {
+    overflow: hidden;
+    color: var(--color-muted);
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.query-plan-node-cost,
+.query-plan-node-rows {
+    color: var(--color-subtle);
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+}
+
+.query-plan-tree-children {
+    margin-left: 11px;
+    padding-left: 10px;
+    border-left: 1px solid var(--color-border);
+}
+
+.query-plan-inspector {
+    display: grid;
+    gap: 16px;
+}
+
+.query-plan-inspector-heading>span {
+    color: var(--color-accent);
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: 0.8px;
+}
+
+.query-plan-inspector-heading h3 {
+    margin: 5px 0;
+    font-size: 16px;
+}
+
+.query-plan-inspector-heading p {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.query-plan-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.query-plan-metrics>div {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 7px;
+    background: var(--color-surface);
+}
+
+.query-plan-metrics span {
+    color: var(--color-muted);
+    font-size: 10px;
+}
+
+.query-plan-metrics strong {
+    overflow-wrap: anywhere;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+}
+
+.query-plan-properties {
+    display: grid;
+    gap: 9px;
+    min-width: 0;
+}
+
+.query-plan-property {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.query-plan-property>span {
+    color: var(--color-muted);
+    font-size: 10px;
+    font-weight: 650;
+}
+
+.query-plan-property pre {
+    max-width: 100%;
+    margin: 0;
+    overflow-x: auto;
+    color: var(--color-text);
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.query-plan-muted,
+.query-plan-empty {
+    color: var(--color-muted);
+    font-size: 12px;
+}
+
+@media (max-width: 760px) {
+    .query-plan-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.query-plan-learning-note {
+    padding: 11px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 7px;
+    background: color-mix(in srgb,
+            var(--color-accent) 5%,
+            var(--color-surface));
+}
+
+.query-plan-learning-note strong {
+    font-size: 11px;
+}
+
+.query-plan-learning-note p {
+    margin: 6px 0 0;
+    color: var(--color-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.query-plan-metric-guide {
+    padding: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 7px;
+    background: var(--color-surface);
+}
+
+.query-plan-metric-guide summary {
+    color: var(--color-accent);
+    font-size: 11px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.query-plan-metric-guide>div {
+    display: grid;
+    gap: 7px;
+    margin-top: 10px;
+}
+
+.query-plan-metric-guide p {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.query-plan-metric-guide p strong {
+    color: var(--color-text);
+}
+
+.query-plan-metric-guide small,
+.query-plan-property-help {
+    color: var(--color-subtle);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.query-plan-property-help {
+    display: block;
+}
+
+/* SQLDesk v0.4.0 — Query output workspace */
+
+.query-output-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.query-output-tabs button {
+  padding: 8px 13px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.query-output-tabs button:hover:not(:disabled) {
+  background: var(--color-panel-hover);
+  color: var(--color-text);
+}
+
+.query-output-tabs button.active {
+  border-color: var(--color-border);
+  background: var(--color-panel);
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.query-output-tabs button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.query-output-content {
+  min-width: 0;
+}
+
+.query-plan-json {
+  max-height: 520px;
+  margin: 0;
+  padding: 14px;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-panel);
+  color: var(--color-text);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  line-height: 1.6;
+  white-space: pre;
+}
+
+.query-plan-error {
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid #dc6464;
+  border-radius: 7px;
+  color: #dc6464;
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .query-output-tabs button {
+    flex: 1 1 auto;
+    padding-inline: 9px;
+  }
+}
