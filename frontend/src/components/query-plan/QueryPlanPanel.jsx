@@ -439,9 +439,7 @@ export default function QueryPlanPanel({
                     </span>
 
                     <h3>
-                        {mode === 'analyze'
-                            ? 'Analyzed Execution Plan'
-                            : 'Execution Plan'}
+                        {'Query Analysis'}
                     </h3>
 
                     <p>

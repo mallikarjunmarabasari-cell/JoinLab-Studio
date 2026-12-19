@@ -23,6 +23,7 @@ const API_BASE_URL = (
 function App() {
   const [session, setSession] = useState(null)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
+  const [isAiChatOpen, setIsAiChatOpen] = useState(false)
   const [theme, setTheme] = useState(() => {
     try {
       const savedTheme = window.localStorage.getItem('sqldesk-theme')
@@ -52,6 +53,19 @@ function App() {
 
   const handleCloseSearch = useCallback(() => {
     setIsSearchOpen(false)
+  }, [])
+
+  const handleToggleAiChat = useCallback(() => {
+    setIsAiChatOpen((current) => !current)
+  }, [])
+
+  const handleCloseAiChat = useCallback(() => {
+    setIsAiChatOpen(false)
+  }, [])
+
+  const handleNavigate = useCallback((page) => {
+    setActivePage(page)
+    setIsAiChatOpen(false)
   }, [])
 
   const accessToken = session?.access_token
@@ -288,8 +302,31 @@ function App() {
     currentVerification?.status !== 'verified' &&
     currentVerification?.status !== 'error'
   )
+  // Ctrl + Alt + I opens AI Chat only on the SQL Playground.
+  useEffect(() => {
+    if (activePage !== 'playground') return
 
-  // Keep the LDRS loader visible for at least two seconds during startup and verification.
+    function handleAiChatShortcut(event) {
+      const isIKey =
+        event.code === 'KeyI' || event.key?.toLowerCase() === 'i'
+
+      const hasCtrlAlt =
+        (event.ctrlKey && event.altKey) ||
+        event.getModifierState?.('AltGraph')
+
+      if (!hasCtrlAlt || event.metaKey || !isIKey) return
+
+      event.preventDefault()
+      event.stopPropagation()
+      setIsAiChatOpen(true)
+    }
+
+    window.addEventListener('keydown', handleAiChatShortcut, true)
+
+    return () => {
+      window.removeEventListener('keydown', handleAiChatShortcut, true)
+    }
+  }, [activePage])  // Keep the LDRS loader visible for at least two seconds during startup and verification.
   if (!minimumLoaderDurationElapsed || isSessionStartupPending) {
     const loadingMessage = !isAuthReady
       ? 'Restoring your session...'
@@ -366,13 +403,20 @@ function App() {
       isSigningOut={isSigningOut}
       signOutError={signOutError}
       activePage={activePage}
-      onNavigate={setActivePage}
+      onNavigate={handleNavigate}
       theme={theme}
       onThemeChange={setTheme}
       onOpenSearch={() => setIsSearchOpen(true)}
+      isAiChatOpen={isAiChatOpen}
+      onToggleAiChat={handleToggleAiChat}
     >
       {activePage === 'playground' ? (
-        <SqlPlaygroundPage user={currentVerification.user} theme={theme} />
+        <SqlPlaygroundPage
+          user={currentVerification.user}
+          theme={theme}
+          isAiChatOpen={isAiChatOpen}
+          onCloseAiChat={handleCloseAiChat}
+        />
       ) : activePage === 'practice' ? (
         <PracticePage
           user={currentVerification.user}

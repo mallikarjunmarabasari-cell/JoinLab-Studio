@@ -1,4 +1,4 @@
-import { executeQuery, getDatabase } from "./pglite.js";
+import { getDatabase } from "./pglite.js";
 
 function extractRootPlan(result) {
   const row = result?.rows?.[0];
@@ -29,23 +29,6 @@ function extractRootPlan(result) {
     plan,
     raw: document,
   };
-}
-
-/**
- * Generate an estimated PostgreSQL execution plan.
- * Does not execute the underlying query.
- */
-export async function explainQuery(userId, sql) {
-  if (typeof sql !== "string" || !sql.trim()) {
-    throw new Error("Enter a SQL query to explain.");
-  }
-
-  const result = await executeQuery(
-    userId,
-    `EXPLAIN (FORMAT JSON, ANALYZE FALSE, COSTS TRUE)\n${sql.trim()}`,
-  );
-
-  return extractRootPlan(result);
 }
 
 const ANALYSIS_ROLLBACK_SIGNAL = new Error("ROLLBACK_AFTER_QUERY_ANALYSIS");

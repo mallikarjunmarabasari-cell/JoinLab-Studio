@@ -1,6 +1,9 @@
 // Import React state and the database service
 import { useEffect, useState } from 'react'
 
+import { X } from 'lucide-react'
+import AICoachPanel from '../components/ai-coach/AICoachPanel.jsx'
+
 import QueryPlanPanel from '../components/query-plan/QueryPlanPanel.jsx'
 
 // import { executeQuery } from '../lib/pglite.js'
@@ -13,7 +16,7 @@ import { sql as sqlLanguage, PostgreSQL } from '@codemirror/lang-sql'
 
 import { loadEmployeePracticeDataset } from '../lib/datasetService.js'
 
-import { explainQuery, analyzeQuery } from '../lib/queryPlanService.js'
+import { analyzeQuery } from '../lib/queryPlanService.js'
 
 import {
   getDatabaseTables,
@@ -102,12 +105,16 @@ function formatColumnType(column) {
   return column.data_type
 }
 
-function SqlPlaygroundPage({ user, theme = 'mercury' }) {
+function SqlPlaygroundPage({
+  user,
+  theme = 'mercury',
+  isAiChatOpen = false,
+  onCloseAiChat,
+}) {
   // SQL editor state
   const [sql, setSql] = useState(
     "SELECT 1 AS result, 'SQLDesk PostgreSQL' AS message;"
   )
-
   // Query execution states
   const [queryResult, setQueryResult] = useState(null)
   const [queryError, setQueryError] = useState('')
@@ -115,12 +122,11 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
 
   const [queryPlan, setQueryPlan] = useState(null)
   const [queryPlanError, setQueryPlanError] = useState('')
-  const [isExplaining, setIsExplaining] = useState(false)
 
   const [activeOutputTab, setActiveOutputTab] = useState('results')
 
   const [isAnalyzing, setIsAnalyzing] = useState(false)
-  const [queryPlanMode, setQueryPlanMode] = useState('estimate')
+  const queryPlanMode = 'analyze'
 
   const [executionDuration, setExecutionDuration] = useState(null)
   const [executionPhase, setExecutionPhase] = useState('idle')
@@ -184,35 +190,11 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
       isActive = false
     }
   }, [user.id])
-  async function handleExplainPlan() {
-    setActiveOutputTab('plan')
-    setIsExplaining(true)
-    setQueryPlan(null)
-    setQueryPlanError('')
-    setQueryPlanMode('estimate')
-
-    try {
-      const result = await explainQuery(user.id, sql)
-
-      setQueryPlan({
-        ...result,
-        sourceSql: sql,
-      })
-    } catch (error) {
-      setQueryPlanError(
-        error instanceof Error ? error.message : String(error)
-      )
-    } finally {
-      setIsExplaining(false)
-    }
-  }
-
   async function handleAnalyzeQuery() {
     setActiveOutputTab('plan')
     setIsAnalyzing(true)
     setQueryPlan(null)
     setQueryPlanError('')
-    setQueryPlanMode('analyze')
 
     try {
       const result = await analyzeQuery(user.id, sql)
@@ -655,7 +637,6 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
                 setSql(value)
                 setQueryPlan(null)
                 setQueryPlanError('')
-                setQueryPlanMode('estimate')
                 setActiveOutputTab('results')
               }}
               basicSetup
@@ -666,9 +647,7 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
             <span>
               {isAnalyzing
                 ? 'Analyzing on temporary database clone...'
-                : isExplaining
-                  ? 'Generating estimated plan...'
-                  : executionPhase === 'initializing'
+                : executionPhase === 'initializing'
                     ? 'Initializing PostgreSQL...'
                     : executionPhase === 'executing'
                       ? 'Executing SQL...'
@@ -681,19 +660,9 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
 
             <button
               type="button"
-              onClick={handleExplainPlan}
-              disabled={
-                isRunning || isExplaining || isAnalyzing || !sql.trim()
-              }
-            >
-              {isExplaining ? 'Explaining...' : 'Explain Plan'}
-            </button>
-
-            <button
-              type="button"
               onClick={handleAnalyzeQuery}
               disabled={
-                isRunning || isExplaining || isAnalyzing || !sql.trim()
+                isRunning || isAnalyzing || !sql.trim()
               }
             >
               {isAnalyzing ? 'Analyzing...' : 'Analyze Query'}
@@ -703,7 +672,7 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
               type="button"
               onClick={handleRunQuery}
               disabled={
-                isRunning || isExplaining || isAnalyzing || !sql.trim()
+                isRunning || isAnalyzing || !sql.trim()
               }
             >
               {isRunning ? 'Running...' : 'Run Query'}
@@ -748,7 +717,6 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
                   setSql(value)
                   setQueryPlan(null)
                   setQueryPlanError('')
-                  setQueryPlanMode('estimate')
                   setActiveOutputTab('results')
                 }}
                 placeholder="e.g. Employee salary analysis"
@@ -866,7 +834,7 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
               disabled={!queryPlan && !queryPlanError}
               onClick={() => setActiveOutputTab('plan')}
             >
-              Execution Plan
+              Analysis
             </button>
 
             <button
@@ -956,8 +924,7 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
                 />
               ) : (
                 <p className="empty-state">
-                  Click Explain Plan to inspect estimates, or Analyze Query to inspect
-                  actual execution metrics.
+                  Run Analyze Query to inspect actual execution performance and plan details.
                   EXPLAIN ANALYZE adds measurement overhead, so these timings are not
                   identical to normal application response times.
                 </p>
@@ -975,6 +942,56 @@ function SqlPlaygroundPage({ user, theme = 'mercury' }) {
         </section>
 
       </section>
+      {isAiChatOpen && (
+        <aside
+          className="ai-chat-dock"
+          aria-label="SQLDesk AI Chat"
+        >
+          <header className="ai-chat-dock-header">
+            <div>
+              <span>SQLDESK ASSISTANT</span>
+              <h3>AI SQL Coach</h3>
+              <p>Powered by Gemini</p>
+            </div>
+
+            <button
+              type="button"
+              className="ai-chat-dock-close"
+              onClick={onCloseAiChat}
+              aria-label="Close AI Chat"
+              title="Close AI Chat"
+            >
+              <X size={18} />
+            </button>
+          </header>
+
+          <div className="ai-chat-dock-content">
+            <AICoachPanel
+              key={sql}
+              showHeading={false}
+              sql={sql}
+              executionPlan={
+                queryPlan?.sourceSql === sql
+                  ? {
+                    Plan: queryPlan.plan,
+                    Summary: queryPlan.summary ?? null,
+                    'Plan Mode': queryPlanMode,
+                  }
+                  : null
+              }
+              onUseSuggestedSql={(suggestedSql) => {
+                setSql(suggestedSql)
+                setQueryResult(null)
+                setQueryError('')
+                setQueryPlan(null)
+                setQueryPlanError('')
+                setExecutionDuration(null)
+                setActiveOutputTab('results')
+              }}
+            />
+          </div>
+        </aside>
+      )}
     </>
   )
 }

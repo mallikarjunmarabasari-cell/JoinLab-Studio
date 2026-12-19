@@ -37,6 +37,8 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore"
     )
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-4-hydrogen"
 
 
 settings = Settings()

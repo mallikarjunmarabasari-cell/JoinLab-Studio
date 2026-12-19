@@ -1,6 +1,7 @@
-import { Palette } from 'lucide-react'
+import { MessageSquare, Palette, Sparkles } from 'lucide-react'
 import StaggeredMenu from './navigation/StaggeredMenu.jsx'
 import './SqlPlayground.css'
+import './AIChatDock.css'
 
 function AppLayout({
   user,
@@ -13,6 +14,8 @@ function AppLayout({
   onThemeChange,
   onOpenSearch,
   children,
+  isAiChatOpen,
+  onToggleAiChat,
 }) {
   return (
     <div className="app-shell">
@@ -51,6 +54,21 @@ function AppLayout({
             <span>Search pages, notes and SQL topics</span>
             <kbd>Ctrl K</kbd>
           </button>
+
+          {activePage === 'playground' && (
+            <button
+              type="button"
+              className={`ai-chat-trigger ai-chat-trigger--icon ${isAiChatOpen ? 'active' : ''}`}
+              onClick={onToggleAiChat}
+              aria-expanded={isAiChatOpen}
+              aria-label={isAiChatOpen ? 'Close AI Chat' : 'Open AI Chat'}
+              title="AI Chat · Ctrl + Alt + I"
+            >
+              <span className="ai-chat-trigger-icon" aria-hidden="true">
+                <MessageSquare size={19} strokeWidth={1.8} />
+                <Sparkles className="ai-chat-trigger-sparkle" size={11} strokeWidth={2.2} />
+              </span>            </button>
+          )}
 
           <button
             type="button"
@@ -96,7 +114,15 @@ function AppLayout({
 
         </aside>
 
-        <main className={`main-content ${activePage === 'playground' ? 'main-content--playground' : ''}`}>{children}</main>
+        <main
+          className={`
+    main-content
+    ${activePage === 'playground' ? 'main-content--playground' : ''}
+    ${activePage === 'playground' && isAiChatOpen ? 'main-content--ai-open' : ''}
+  `}
+        >
+          {children}
+        </main>
       </div>
     </div>
   )
